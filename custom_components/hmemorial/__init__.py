@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import logging
 import shutil
-from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
 from hdate import Location
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.core import callback
@@ -35,6 +35,7 @@ from .const import (
 )
 from .coordinator import HmemorialDataUpdateCoordinator
 from .entity import HmemorialData  # ou Hmemorialdata selon le nom correct
+from .utils import migrate_data_files
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[str] = ["sensor"]  # Plates-formes gérées
@@ -45,29 +46,13 @@ _COMMUNITY_CARD_DIR = Path("www") / "community" / "hmemorial-card"
 _COMMUNITY_CARD_FILE = "hmemorial-card.js"
 
 
-@dataclass(frozen=True)
-class _StaticPath:
-    url_path: str
-    path: str
-    cache_headers: bool = False
-
-
-def _register_frontend(hass: HomeAssistant) -> None:
+async def _async_register_frontend(hass: HomeAssistant) -> None:
     data = hass.data.setdefault(DOMAIN, {})
     if data.get("_frontend_registered"):
         return
-    if hasattr(hass.http, "register_static_path"):
-        hass.http.register_static_path(
-            _FRONTEND_URL,
-            str(_FRONTEND_FILE),
-            cache_headers=False,
-        )
-    elif hasattr(hass.http, "async_register_static_paths"):
-        hass.http.async_register_static_paths(
-            [_StaticPath(_FRONTEND_URL, str(_FRONTEND_FILE), cache_headers=False)]
-        )
-    else:
-        _LOGGER.warning("HTTP static path registration is not supported.")
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(_FRONTEND_URL, str(_FRONTEND_FILE), False)]
+    )
     data["_frontend_registered"] = True
 
 
@@ -90,8 +75,8 @@ def _ensure_community_card(hass: HomeAssistant) -> None:
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Initialisation du composant."""
     _LOGGER.debug("Initialisation du composant hmemorial")
-    _register_frontend(hass)
-    await hass.async_add_executor_job(_ensure_community_card, hass)
+    await _async_register_frontend(hass)
+    await hass.async_add_executor_job(migrate_data_files, hass)
     await hass.async_add_executor_job(_ensure_community_card, hass)
     return True
 
@@ -99,7 +84,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Configurer hmemorial à partir d'une entrée de configuration."""
-    _register_frontend(hass)
     _LOGGER.info("Configuration de l'entrée hmemorial : %s", entry.entry_id)
 
     conf = {**entry.data, **entry.options}

@@ -1,0 +1,48 @@
+name: Prepare release
+
+on:
+  push:
+    tags:
+      - "[0-9]*"
+      - "v[0-9]*"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check release version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          version = json.loads(Path("custom_components/hmemorial/manifest.json").read_text())["version"]
+          assert os.environ["RELEASE_TAG"].removeprefix("v") == version, "Tag must match manifest version"
+          assert Path("RELEASE_NOTES.md").read_text().splitlines()[0] == f"# {version}", "Release notes must match version"
+          PY
+      - uses: hacs/action@22.5.0
+        with:
+          category: integration
+      - uses: home-assistant/actions/hassfest@master
+
+  release:
+    needs: [tests, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Create draft release for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" --notes-file RELEASE_NOTES.md

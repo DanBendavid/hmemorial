@@ -1,6 +1,7 @@
 {
   "name": "H Memorial & Birthday",
   "content_in_root": false,
-  "homeassistant": "2024.1.0",
+  "homeassistant": "2024.12.0",
+  "persistent_directory": "userfiles",
   "render_readme": true
 }

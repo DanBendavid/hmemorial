@@ -17,6 +17,30 @@ from .const import FILE_PATH_BIRTHDAY, FILE_PATH_MEMORIAL
 _LOGGER = logging.getLogger(__name__)
 
 
+def migrate_data_files(hass: HomeAssistant) -> None:
+    """Copy legacy data once, preserving existing user files and the originals."""
+    for relative_path in (FILE_PATH_MEMORIAL, FILE_PATH_BIRTHDAY):
+        destination = Path(hass.config.path(relative_path))
+        if destination.exists():
+            continue
+        legacy_path = destination.parent.parent / destination.name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        contents = legacy_path.read_bytes() if legacy_path.is_file() else b""
+        # Exclusive creation also protects files restored while setup is running.
+        created = False
+        try:
+            with destination.open("xb") as target:
+                created = True
+                target.write(contents)
+        except FileExistsError:
+            continue
+        except OSError:
+            # Include failures while flushing or closing the newly created file.
+            if created:
+                destination.unlink(missing_ok=True)
+            raise
+
+
 #
 # 1) MEMORIAL - Fichier "data_memorial.txt"
 #

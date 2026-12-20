@@ -1,6 +1,8 @@
 # custom_components/hmemorial/config_flow.py
 
 """Flux de configuration pour hmemorial."""
+from __future__ import annotations
+
 import logging
 import zoneinfo
 from functools import partial
@@ -177,7 +179,7 @@ class HmemorialConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> "HmemorialOptionsFlowHandler":
         """Renvoyer la classe de gestion des options."""
-        return HmemorialOptionsFlowHandler(config_entry)
+        return HmemorialOptionsFlowHandler()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -205,10 +207,6 @@ class HmemorialConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
     """Gérer les options pour une instance existante de Hmemorial."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialise le flux d’options."""
-        self.config_entry = config_entry
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None

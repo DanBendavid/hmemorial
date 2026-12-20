@@ -38,8 +38,9 @@ ATTRIBUTION = "Data provided by HMemorial"
 DEFAULT_ATTRIBUTION = "Données issues de hdate"
 
 # Fichier de données
-FILE_PATH_MEMORIAL = "custom_components/hmemorial/data_memorial.txt"
-FILE_PATH_BIRTHDAY = "custom_components/hmemorial/data_birthday.txt"
+USER_DATA_DIRECTORY = "userfiles"
+FILE_PATH_MEMORIAL = f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_memorial.txt"
+FILE_PATH_BIRTHDAY = f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_birthday.txt"
 
 # Nusachim supportés
 NUSACHIM = ["ashkenazi", "sephardi"]

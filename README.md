@@ -16,7 +16,21 @@ Tahanounim). Uses the `hdate` library for Jewish calendar calculations.
 - Location picker with map (country/city search + pin)
 - Optional Lovelace cards for memorials and birthdays
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
+
+### Home Assistant Marketplace (Home Assistant 2026.11+)
+
+[![Open in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=DanBendavid&repository=hmemorial&category=integration)
+
+1. Open Settings -> Marketplace, or use the button above.
+2. If prompted, add `DanBendavid/hmemorial` as an `Integration` repository.
+3. Install, then configure `Hebrew Memorial` when prompted.
+4. Restart Home Assistant when requested after an update.
+
+This release requires Home Assistant 2024.12 or later. On versions before
+2026.11, use HACS instead.
 
 ### HACS (custom repository)
 1. HACS -> Integrations -> menu -> Custom repositories.
@@ -26,6 +40,28 @@ Tahanounim). Uses the `hdate` library for Jewish calendar calculations.
 ### Manual
 1. Copy `custom_components/hmemorial` into your HA config directory.
 2. Restart Home Assistant.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Upgrading from 1.1.4 or earlier
+
+**Before updating**, back up `data_memorial.txt` and `data_birthday.txt` from
+`custom_components/hmemorial/` outside that directory. Marketplace and HACS
+replace the integration folder before the new migration code can run.
+
+After updating, and before restarting Home Assistant, restore your backups to:
+
+- `custom_components/hmemorial/userfiles/data_memorial.txt`
+- `custom_components/hmemorial/userfiles/data_birthday.txt`
+
+Create `userfiles/` if necessary. Starting with 1.1.5, this directory is
+preserved by Marketplace and HACS updates. For manual installations, keep it
+when copying a newer version over the integration.
+
+On startup, missing files in `userfiles/` are copied from any legacy files
+still present in the integration directory. Existing files in `userfiles/`
+are never overwritten. Migration cannot recover files already replaced by
+an update: restore your backups first.
 
 ## Configuration
 This integration uses a config flow.
@@ -47,7 +83,7 @@ Notes:
 - Location, elevation, and time zone default to your Home Assistant settings.
 
 ## Data files
-The integration reads two files in `custom_components/hmemorial/`:
+The integration reads two files in `custom_components/hmemorial/userfiles/`:
 - `data_memorial.txt` (Hebrew dates)
 - `data_birthday.txt` (Gregorian dates)
 
@@ -69,8 +105,8 @@ Dan, 1975-05-15
 Notes:
 - Files are read every 60 seconds.
 - If the memorial year is empty, the default is 5785.
-- HACS updates may overwrite files inside `custom_components/hmemorial`;
-  keep a backup if you edit them.
+- Marketplace and HACS preserve `userfiles/` across updates. Keep a separate
+  backup of your data as well.
 
 ## Entities
 Memorial sensors (state = number of events, attributes include `events` list):
@@ -96,7 +132,7 @@ Sensor names include a suffix like `en_diaspora_ashkenazi` based on options.
 This integration ships two simple cards: one for memorial events and one for birthdays.
 
 1. Add resource:
-   - URL: `/hackfiles/hmemorial-card/hmemorial-card.js`
+   - URL: `/hmemorial/hmemorial-card.js`
    - Type: `module`
 2. Example cards:
 
@@ -113,6 +149,24 @@ title: 🎂 Birthdays this week
 ```
 
 Note: The cards expect `events` attributes with objects (the memorial and birthday sensors).
+The integration serves the card itself; Marketplace does not register a
+dashboard resource for an integration. The compatibility copy in
+`www/community/hmemorial-card/` also remains available at
+`/local/community/hmemorial-card/hmemorial-card.js`.
+
+## Publishing
+
+1. Run the tests and make sure HACS validation and hassfest both pass.
+2. Update `custom_components/hmemorial/manifest.json` and `RELEASE_NOTES.md`.
+3. Create and push a tag matching the manifest version, for example `1.1.5`.
+4. The release workflow validates the tag, runs the checks, and creates a
+   draft GitHub release. Review its notes, then publish it on GitHub.
+5. To make the integration searchable for everyone, submit
+   `DanBendavid/hmemorial` to the alphabetical `integration` list in
+   [hacs/default](https://github.com/hacs/default), if it is not already listed.
+   Users can install through the repository link while the submission is reviewed.
+
+See the [Marketplace publishing guide](https://contributors.home-assistant.io/marketplace/guides/integrations/).
 
 ## Troubleshooting
 - Check Home Assistant logs for `hmemorial`.
