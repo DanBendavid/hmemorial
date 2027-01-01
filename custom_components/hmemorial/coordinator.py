@@ -6,7 +6,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
-from .utils import read_data_birthday, read_data_memorial
+from .storage import async_get_event_store
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -16,17 +16,11 @@ class HmemorialDataUpdateCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(seconds=DEFAULT_SCAN_INTERVAL),
         )
 
     async def _async_update_data(self):
-        # Lire les deux fichiers (de façon asynchrone)
-        data_memorial = await read_data_memorial(self.hass)
-        data_birthday = await read_data_birthday(self.hass)
-
-        # On peut stocker les deux listes dans self.data
-        return {
-            "memorial": data_memorial,
-            "birthday": data_birthday,
-        }
+        store = await async_get_event_store(self.hass)
+        return store.sensor_data()

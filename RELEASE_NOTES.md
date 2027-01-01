@@ -1,3 +1,31 @@
+# 1.2.0
+
+## Changes
+
+- Add native management of memorials and birthdays from the integration's
+  Configure menu: add, edit, and confirm deletion.
+- Add the `custom:hmemorial-manager-card` dashboard card with search, complete
+  entry lists, and date conversion previews, in English, French, and Hebrew.
+- Accept Gregorian dates of death with an **After nightfall** checkbox, or direct
+  Hebrew dates. Retain the source civil date and derive the correct Hebrew date
+  using `hdate`; anniversaries continue to use the Hebrew calendar.
+- Import existing text files once into Home Assistant's versioned storage,
+  without modifying originals. Report rejected line numbers for manual review.
+- Update all configured instances immediately after a saved edit. Protect
+  concurrent edits with record revisions and require administrator access.
+- Skip and report undecodable UTF-8 records without blocking the integration.
+- Keep converted fields consistent when switching calendars, including delayed
+  responses; preserve drafts when changing the card language or title.
+- Accept direct Hebrew input for the day that has already begun after nightfall,
+  consistently with the Gregorian after-nightfall option.
+
+## Upgrading
+
+Back up the existing `userfiles/` directory before upgrading. Data is imported
+on the first start. After that, manage entries through Home Assistant instead
+of editing the text files. Include `.storage/hmemorial.entries` in configuration
+backups. Reload the dashboard resource if the new card is not yet listed.
+
 # 1.1.5
 
 ## Before updating

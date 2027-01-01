@@ -82,10 +82,12 @@ async def test_frontend_registration_failure_can_be_retried():
     assert register.await_count == 2
 
 
-async def test_setup_migrates_before_reading_data(tmp_path):
+async def test_setup_migrates_before_reading_data(tmp_path, monkeypatch):
     hass = config_hass(tmp_path)
     hass.data = {}
     hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
+    monkeypatch.setattr("custom_components.hmemorial.async_get_event_store", AsyncMock())
+    monkeypatch.setattr("custom_components.hmemorial.async_register_commands", Mock())
     jobs = []
 
     async def executor(function, *args):

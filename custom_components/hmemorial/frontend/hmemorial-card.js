@@ -1,3 +1,5 @@
+import "/hmemorial/hmemorial-manager.js";
+
 const HM_LANG_MAP = {
   en: "en-US",
   fr: "fr-FR",

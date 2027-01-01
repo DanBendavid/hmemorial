@@ -1,11 +1,11 @@
 # custom_components/hmemorial/config_flow.py
 
 """Flux de configuration pour hmemorial."""
+
 from __future__ import annotations
 
 import logging
 import zoneinfo
-from functools import partial
 from typing import Any, get_args
 
 import voluptuous as vol
@@ -22,11 +22,13 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    DateSelector,
     LanguageSelector,
     LanguageSelectorConfig,
     LocationSelector,
     SelectSelector,
     SelectSelectorConfig,
+    TextSelector,
 )
 
 from .const import (
@@ -46,6 +48,12 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_TRADITION,
     DOMAIN,
+)
+from .storage import (
+    EntryConflictError,
+    EntryValidationError,
+    async_get_event_store,
+    validate_entry,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -145,7 +153,9 @@ def _get_data_schema(
     # Ici, on les expose séparément pour la lisibilité.
     return vol.Schema(
         {
-            vol.Required(CONF_TRADITION, default=DEFAULT_TRADITION): _tradition_selector(),
+            vol.Required(
+                CONF_TRADITION, default=DEFAULT_TRADITION
+            ): _tradition_selector(),
             vol.Required(CONF_LANGUAGE, default=DEFAULT_LANGUAGE): LanguageSelector(
                 LanguageSelectorConfig(languages=list(get_args(Language)))
             ),
@@ -177,7 +187,7 @@ class HmemorialConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
-    ) -> "HmemorialOptionsFlowHandler":
+    ) -> HmemorialOptionsFlowHandler:
         """Renvoyer la classe de gestion des options."""
         return HmemorialOptionsFlowHandler()
 
@@ -211,16 +221,192 @@ class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.FlowResult:
-        """
-        Étape initiale (unique) du flux d'options.
-        L'utilisateur peut modifier les options définies dans const.py.
-        """
+        """Keep general settings and event management accessible together."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["settings", "add_entry", "edit_entry", "delete_entry"],
+        )
+
+    async def async_step_settings(self, user_input=None):
+        """Edit integration settings without mixing in the personal records."""
         if user_input is not None:
             # On enregistre les options
             user_input = _apply_location_to_input(user_input)
-            return self.async_create_entry(data=user_input)
+            return self.async_create_entry(
+                data={**self.config_entry.options, **user_input}
+            )
 
         return self.async_show_form(
-            step_id="init",
+            step_id="settings",
             data_schema=_get_options_schema(self.hass, self.config_entry),
+        )
+
+    async def async_step_add_entry(self, user_input=None):
+        if user_input is not None:
+            self._record_id = None
+            self._revision = None
+            self._draft = dict(user_input)
+            return await self.async_step_entry()
+        return self.async_show_form(
+            step_id="add_entry",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("kind", default="memorial"): SelectSelector(
+                        SelectSelectorConfig(
+                            options=["memorial", "birthday"],
+                            translation_key="event_kind",
+                        )
+                    ),
+                    vol.Required("calendar", default="gregorian"): SelectSelector(
+                        SelectSelectorConfig(
+                            options=["gregorian", "hebrew"],
+                            translation_key="event_calendar",
+                        )
+                    ),
+                }
+            ),
+        )
+
+    async def _select_entry(self, step_id, user_input):
+        store = await async_get_event_store(self.hass)
+        records = store.snapshot()["records"]
+        if not records:
+            return self.async_abort(reason="no_entries")
+        if user_input is not None:
+            record = next(
+                (r for r in records if r["id"] == user_input["entry_id"]), None
+            )
+            if record is None:
+                return self.async_abort(reason="entry_not_found")
+            self._record_id = record["id"]
+            self._revision = record["revision"]
+            self._draft = record
+            return await (
+                self.async_step_delete_confirm()
+                if step_id == "delete_entry"
+                else self.async_step_entry()
+            )
+        options = [
+            {
+                "value": r["id"],
+                "label": f"{r['name']} — {r.get('date') or str(r['hebrew_day']) + '/' + str(r['hebrew_month']) + '/' + str(r.get('hebrew_year') or '?')}",
+            }
+            for r in records
+        ]
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=vol.Schema(
+                {
+                    vol.Required("entry_id"): SelectSelector(
+                        SelectSelectorConfig(options=options)
+                    )
+                }
+            ),
+        )
+
+    async def async_step_edit_entry(self, user_input=None):
+        return await self._select_entry("edit_entry", user_input)
+
+    async def async_step_delete_entry(self, user_input=None):
+        return await self._select_entry("delete_entry", user_input)
+
+    async def async_step_entry(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            draft = {**self._draft, **user_input}
+            # Leaving the optional year blank must clear a previously known year.
+            if draft["kind"] == "memorial" and draft.get("calendar") == "hebrew":
+                draft["hebrew_year"] = user_input.get("hebrew_year")
+                draft["hebrew_month"] = int(user_input["hebrew_month"])
+            try:
+                self._validated = validate_entry(draft)
+            except EntryValidationError as err:
+                errors[err.field] = err.code
+                self._draft = draft
+            else:
+                self._draft = draft
+                return await self.async_step_entry_confirm()
+        draft = self._draft
+        schema = {vol.Required("name", default=draft.get("name", "")): TextSelector()}
+        if draft["kind"] == "birthday" or draft.get("calendar") == "gregorian":
+            marker = (
+                vol.Required("date", default=draft["date"])
+                if draft.get("date")
+                else vol.Required("date")
+            )
+            schema[marker] = DateSelector()
+            if draft["kind"] == "memorial":
+                schema[
+                    vol.Required("after_night", default=draft.get("after_night", False))
+                ] = BooleanSelector()
+        else:
+            schema[vol.Required("hebrew_day", default=draft.get("hebrew_day", 1))] = (
+                vol.All(vol.Coerce(int), vol.Range(min=1, max=30))
+            )
+            schema[
+                vol.Required("hebrew_month", default=str(draft.get("hebrew_month", 1)))
+            ] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[str(m) for m in range(1, 15)],
+                    translation_key="hebrew_month",
+                )
+            )
+            year_marker = (
+                vol.Optional(
+                    "hebrew_year", description={"suggested_value": draft["hebrew_year"]}
+                )
+                if draft.get("hebrew_year")
+                else vol.Optional("hebrew_year")
+            )
+            schema[year_marker] = vol.All(vol.Coerce(int), vol.Range(min=1, max=9999))
+        return self.async_show_form(
+            step_id="entry", data_schema=vol.Schema(schema), errors=errors
+        )
+
+    async def async_step_entry_confirm(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                store = await async_get_event_store(self.hass)
+                await store.async_save(self._validated, self._record_id, self._revision)
+            except EntryConflictError:
+                return self.async_abort(reason="entry_conflict")
+            except KeyError:
+                return self.async_abort(reason="entry_not_found")
+            except OSError:
+                errors["base"] = "save_failed"
+            else:
+                return self.async_abort(reason="entry_saved")
+        record = self._validated
+        display_date = (
+            record["date"]
+            if record["kind"] == "birthday"
+            else f"{record['hebrew_day']}/{record['hebrew_month']}/{record['hebrew_year'] or '?'}"
+        )
+        return self.async_show_form(
+            step_id="entry_confirm",
+            data_schema=vol.Schema({}),
+            description_placeholders={"name": record["name"], "date": display_date},
+            errors=errors,
+        )
+
+    async def async_step_delete_confirm(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                store = await async_get_event_store(self.hass)
+                await store.async_delete(self._record_id, self._revision)
+            except EntryConflictError:
+                return self.async_abort(reason="entry_conflict")
+            except KeyError:
+                return self.async_abort(reason="entry_not_found")
+            except OSError:
+                errors["base"] = "save_failed"
+            else:
+                return self.async_abort(reason="entry_deleted")
+        return self.async_show_form(
+            step_id="delete_confirm",
+            data_schema=vol.Schema({}),
+            description_placeholders={"name": self._draft["name"]},
+            errors=errors,
         )

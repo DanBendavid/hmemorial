@@ -1,0 +1,41 @@
+<style>
+html { color-scheme:light; --primary-text-color:#212121; --secondary-text-color:#62676c; --primary-color:#007daa; --text-primary-color:#fff; --ha-card-background:#fff; --card-background-color:#fff; --secondary-background-color:#f5f7f9; --divider-color:#dfe3e6; --error-color:#b3261e; }
+body { margin:20px; font-family:Arial,sans-serif; } hmemorial-manager-card { display:block; max-width:610px; margin:auto; }
+</style>
+<script type="module">
+import 'http://hmemorial.test/hmemorial-manager.js';
+window.records = [{id:'existing',revision:1,kind:'memorial',name:'Example',calendar:'gregorian',date:'1996-01-27',after_night:true,hebrew_day:7,hebrew_month:5,hebrew_year:5756}];
+window.calls = [];
+window.listeners = new Set();
+const publish = () => window.listeners.forEach(callback => callback({records:structuredClone(window.records),import_errors:[{file:'data_memorial.txt',line:2}]}));
+// Test dates are in January 1996 (Shevat); date authority is tested with the
+// real hdate library and Home Assistant API in test_entries.py.
+const preview = entry => {
+  if (entry.calendar === 'hebrew') return entry;
+  const date = new Date(entry.date+'T12:00:00Z');
+  if (entry.after_night) date.setUTCDate(date.getUTCDate()+1);
+  const parts = new Intl.DateTimeFormat('fr-FR-u-ca-hebrew',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).formatToParts(date);
+  return {...entry,hebrew_day:Number(parts.find(p=>p.type==='day').value),hebrew_month:5,hebrew_year:Number(parts.find(p=>p.type==='year').value)};
+};
+window.fakeHass = {
+  language:'fr',user:{is_admin:true},
+  connection:{subscribeMessage:async callback => {window.listeners.add(callback);publish();return ()=>window.listeners.delete(callback);}},
+  callWS:async message => {
+    window.calls.push(structuredClone(message));
+    if (message.type.endsWith('/preview')) {
+      const result = preview(message.entry);
+      if (window.delayPreview) return new Promise(resolve => {window.resolvePreview=()=>resolve(result);});
+      return result;
+    }
+    if (message.type.endsWith('/save')) {
+      const result = {...preview(message.entry),id:message.entry_id||'new',revision:(message.revision||0)+1};
+      window.records=window.records.filter(r=>r.id!==result.id);window.records.push(result);publish();return result;
+    }
+  }
+};
+window.card=document.createElement('hmemorial-manager-card');
+window.card.setConfig({language:'fr'});
+document.body.append(window.card);
+window.card.hass=window.fakeHass;
+window.ready=true;
+</script>

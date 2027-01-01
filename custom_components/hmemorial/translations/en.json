@@ -54,7 +54,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Configure options for HMemorial",
+        "title": "Manage HMemorial",
+        "description": "Memorials and birthdays are shared by all HMemorial instances.",
+        "menu_options": {
+          "settings": "General settings",
+          "add_entry": "Add an entry",
+          "edit_entry": "Edit an entry",
+          "delete_entry": "Delete an entry"
+        }
+      },
+      "settings": {
+        "title": "General settings",
         "data": {
           "language": "Language",
           "tradition": "Tradition",
@@ -79,9 +89,68 @@
           "elevation": "Elevation in meters above sea level.",
           "time_zone": "Time zone to use for correct calendar times.",
           "candle_lighting_minutes_before_sunset": "Defaults to 18 minutes. In Israel you probably want to use 20/30/40 depending on your location. Outside of Israel you probably want to use 18/24.",
-          "havdalah_minutes_after_sunset": "Setting this to 0 means 36 minutes as fixed degrees (8.5\u00b0) will be used instead"
+          "havdalah_minutes_after_sunset": "Setting this to 0 means 36 minutes as fixed degrees (8.5°) will be used instead"
         }
+      },
+      "add_entry": {
+        "title": "Add an entry",
+        "data": {
+          "kind": "Event type",
+          "calendar": "Calendar for the date of death"
+        },
+        "data_description": {
+          "calendar": "Birthdays always use the Gregorian calendar."
+        }
+      },
+      "edit_entry": {
+        "title": "Edit an entry",
+        "data": {
+          "entry_id": "Entry"
+        }
+      },
+      "delete_entry": {
+        "title": "Delete an entry",
+        "data": {
+          "entry_id": "Entry"
+        }
+      },
+      "entry": {
+        "title": "Edit an entry",
+        "data": {
+          "name": "Person’s name",
+          "date": "Gregorian date",
+          "after_night": "After nightfall",
+          "hebrew_day": "Hebrew day",
+          "hebrew_month": "Hebrew month",
+          "hebrew_year": "Hebrew year (optional)"
+        },
+        "data_description": {
+          "after_night": "If checked, the following Hebrew day is retained for the memorial.",
+          "hebrew_year": "Leave empty if unknown."
+        }
+      },
+      "entry_confirm": {
+        "title": "Confirm entry",
+        "description": "**{name}**\n\nRetained date: **{date}**. For a memorial, this is the Hebrew date. Save this entry?"
+      },
+      "delete_confirm": {
+        "title": "Confirm deletion",
+        "description": "Delete **{name}** from the list shared by all HMemorial instances?"
       }
+    },
+    "error": {
+      "invalid_name": "Enter a name of 1 to 160 characters.",
+      "invalid_date": "Enter a valid date that is not in the future. Check the Hebrew month and year, including Adar I / II.",
+      "invalid_calendar": "Choose a calendar.",
+      "invalid_kind": "Choose an event type.",
+      "save_failed": "Unable to save changes. Please try again."
+    },
+    "abort": {
+      "no_entries": "No entries to edit or delete.",
+      "entry_saved": "Entry saved. The sensors have been updated.",
+      "entry_deleted": "Entry deleted. The sensors have been updated.",
+      "entry_not_found": "This entry no longer exists.",
+      "entry_conflict": "This entry was changed elsewhere. Reopen it before making changes."
     }
   },
   "entity": {
@@ -93,6 +162,38 @@
           "no": "Taḥanoun is not recited",
           "without_nefilat_apayim": "Taḥanoun is recited (without Nefilat Apayim)"
         }
+      }
+    }
+  },
+  "selector": {
+    "event_kind": {
+      "options": {
+        "memorial": "Memorial",
+        "birthday": "Birthday"
+      }
+    },
+    "event_calendar": {
+      "options": {
+        "gregorian": "Gregorian",
+        "hebrew": "Hebrew"
+      }
+    },
+    "hebrew_month": {
+      "options": {
+        "1": "Tishrei",
+        "2": "Cheshvan",
+        "3": "Kislev",
+        "4": "Tevet",
+        "5": "Shevat",
+        "6": "Adar",
+        "7": "Adar I",
+        "8": "Adar II",
+        "9": "Nisan",
+        "10": "Iyar",
+        "11": "Sivan",
+        "12": "Tammuz",
+        "13": "Av",
+        "14": "Elul"
       }
     }
   }

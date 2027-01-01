@@ -1,2 +1,4 @@
 pytest-homeassistant==2026.12.2
 hdate[astral]==1.2.2
+# Match Home Assistant 2026.12.2's Bluetooth constraint used by its test fixtures.
+habluetooth==7.2.1

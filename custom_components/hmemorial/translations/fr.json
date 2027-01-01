@@ -54,7 +54,17 @@
   "options": {
     "step": {
       "init": {
-        "title": "Configurer les options de HMemorial",
+        "title": "Gestion HMemorial",
+        "description": "Les commémorations et anniversaires sont communs à toutes les instances de HMemorial.",
+        "menu_options": {
+          "settings": "Paramètres généraux",
+          "add_entry": "Ajouter une entrée",
+          "edit_entry": "Modifier une fiche",
+          "delete_entry": "Supprimer une fiche"
+        }
+      },
+      "settings": {
+        "title": "Paramètres généraux",
         "data": {
           "language": "Langue",
           "tradition": "Tradition",
@@ -79,9 +89,68 @@
           "elevation": "Altitude en mètres au-dessus du niveau de la mer.",
           "time_zone": "Fuseau horaire pour des heures de calendrier correctes.",
           "candle_lighting_minutes_before_sunset": "Par défaut 18 minutes. En Israël, vous voudrez probablement 20/30/40 selon votre lieu. Hors d'Israël, 18/24.",
-          "havdalah_minutes_after_sunset": "Mettre 0 utilise 36 minutes comme degrés fixes (8,5\u00b0)."
+          "havdalah_minutes_after_sunset": "Mettre 0 utilise 36 minutes comme degrés fixes (8,5°)."
         }
+      },
+      "add_entry": {
+        "title": "Ajouter une entrée",
+        "data": {
+          "kind": "Type d’événement",
+          "calendar": "Calendrier de saisie du décès"
+        },
+        "data_description": {
+          "calendar": "Les anniversaires utilisent toujours le calendrier grégorien."
+        }
+      },
+      "edit_entry": {
+        "title": "Modifier une fiche",
+        "data": {
+          "entry_id": "Fiche"
+        }
+      },
+      "delete_entry": {
+        "title": "Supprimer une fiche",
+        "data": {
+          "entry_id": "Fiche"
+        }
+      },
+      "entry": {
+        "title": "Modifier une fiche",
+        "data": {
+          "name": "Nom de la personne",
+          "date": "Date grégorienne",
+          "after_night": "Après la tombée de la nuit",
+          "hebrew_day": "Jour hébraïque",
+          "hebrew_month": "Mois hébraïque",
+          "hebrew_year": "Année hébraïque (facultatif)"
+        },
+        "data_description": {
+          "after_night": "Si cette case est cochée, la date hébraïque du jour suivant est retenue pour la commémoration.",
+          "hebrew_year": "Laissez vide si l’année est inconnue."
+        }
+      },
+      "entry_confirm": {
+        "title": "Confirmer la fiche",
+        "description": "**{name}**\n\nDate retenue : **{date}**. Pour une commémoration, il s’agit de la date hébraïque. Enregistrer cette fiche ?"
+      },
+      "delete_confirm": {
+        "title": "Confirmer la suppression",
+        "description": "Supprimer **{name}** de la liste commune à toutes les instances de HMemorial ?"
       }
+    },
+    "error": {
+      "invalid_name": "Renseignez un nom de 1 à 160 caractères.",
+      "invalid_date": "Renseignez une date valide qui n’est pas dans le futur. Vérifiez le mois et l’année hébraïques, notamment Adar I / II.",
+      "invalid_calendar": "Choisissez un calendrier.",
+      "invalid_kind": "Choisissez un type d’événement.",
+      "save_failed": "L’enregistrement a échoué. Réessayez."
+    },
+    "abort": {
+      "no_entries": "Aucune fiche à modifier ou supprimer.",
+      "entry_saved": "Fiche enregistrée. Les capteurs ont été actualisés.",
+      "entry_deleted": "Fiche supprimée. Les capteurs ont été actualisés.",
+      "entry_not_found": "Cette fiche n’existe plus.",
+      "entry_conflict": "Cette fiche a été modifiée ailleurs. Rouvrez-la avant de la modifier."
     }
   },
   "entity": {
@@ -93,6 +162,38 @@
           "no": "Sans Taḥanounim",
           "without_nefilat_apayim": "Avec Taḥanounim (sans Nefilat Apayim)"
         }
+      }
+    }
+  },
+  "selector": {
+    "event_kind": {
+      "options": {
+        "memorial": "Commémoration",
+        "birthday": "Anniversaire"
+      }
+    },
+    "event_calendar": {
+      "options": {
+        "gregorian": "Grégorien",
+        "hebrew": "Hébraïque"
+      }
+    },
+    "hebrew_month": {
+      "options": {
+        "1": "Tichri",
+        "2": "Hechvan",
+        "3": "Kislev",
+        "4": "Tévet",
+        "5": "Chevat",
+        "6": "Adar",
+        "7": "Adar I",
+        "8": "Adar II",
+        "9": "Nissan",
+        "10": "Iyar",
+        "11": "Sivan",
+        "12": "Tamouz",
+        "13": "Av",
+        "14": "Eloul"
       }
     }
   }

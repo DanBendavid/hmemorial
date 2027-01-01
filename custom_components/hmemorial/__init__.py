@@ -9,9 +9,6 @@ from pathlib import Path
 
 from hdate import Location
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import entity_registry as er
-from homeassistant.core import callback
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_ELEVATION,
@@ -19,9 +16,11 @@ from homeassistant.const import (
     CONF_LATITUDE,
     CONF_LONGITUDE,
     CONF_TIME_ZONE,
-    Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import (
     CONF_CANDLE_LIGHT_MINUTES,
@@ -35,7 +34,9 @@ from .const import (
 )
 from .coordinator import HmemorialDataUpdateCoordinator
 from .entity import HmemorialData  # ou Hmemorialdata selon le nom correct
+from .storage import SIGNAL_ENTRIES_UPDATED, async_get_event_store
 from .utils import migrate_data_files
+from .websocket import async_register_commands
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[str] = ["sensor"]  # Plates-formes gérées
@@ -51,7 +52,14 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     if data.get("_frontend_registered"):
         return
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(_FRONTEND_URL, str(_FRONTEND_FILE), False)]
+        [
+            StaticPathConfig(_FRONTEND_URL, str(_FRONTEND_FILE), False),
+            StaticPathConfig(
+                "/hmemorial/hmemorial-manager.js",
+                str(_FRONTEND_FILE.with_name("hmemorial-manager.js")),
+                False,
+            ),
+        ]
     )
     data["_frontend_registered"] = True
 
@@ -68,7 +76,7 @@ def _ensure_community_card(hass: HomeAssistant) -> None:
             if same_size and target_file.stat().st_mtime >= source_file.stat().st_mtime:
                 return
         shutil.copyfile(source_file, target_file)
-    except Exception as err:
+    except OSError as err:
         _LOGGER.warning("Unable to copy frontend card to %s: %s", target_file, err)
 
 
@@ -78,8 +86,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     await _async_register_frontend(hass)
     await hass.async_add_executor_job(migrate_data_files, hass)
     await hass.async_add_executor_job(_ensure_community_card, hass)
+    await async_get_event_store(hass)
+    if not hass.data[DOMAIN].get("_websocket_registered"):
+        async_register_commands(hass)
+        hass.data[DOMAIN]["_websocket_registered"] = True
     return True
-
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -117,10 +128,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
 
     hass.data[DOMAIN][entry.entry_id] = {"coordinator": coordinator}
+    store = await async_get_event_store(hass)
+
+    @callback
+    def update_entries() -> None:
+        coordinator.async_set_updated_data(store.sensor_data())
+
+    entry.async_on_unload(
+        async_dispatcher_connect(hass, SIGNAL_ENTRIES_UPDATED, update_entries)
+    )
+    entry.async_on_unload(entry.add_update_listener(_async_update_options))
 
     # Chargement des plates-formes via la nouvelle API
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Apply changed integration settings without restarting Home Assistant."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -144,9 +170,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "birthday_tomorrow",
         "birthday_current_week",
     }
-    memorial_birthday_unique_ids = {
-        f"{DOMAIN}_{key}" for key in memorial_birthday_keys
-    }
+    memorial_birthday_unique_ids = {f"{DOMAIN}_{key}" for key in memorial_birthday_keys}
 
     @callback
     def update_unique_id(

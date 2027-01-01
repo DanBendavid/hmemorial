@@ -83,7 +83,45 @@ Notes:
 - Location, elevation, and time zone default to your Home Assistant settings.
 
 ## Data files
-The integration reads two files in `custom_components/hmemorial/userfiles/`:
+Starting with 1.2.0, manage your entries directly in Home Assistant:
+
+1. Settings -> Devices & Services -> Hebrew Memorial -> Configure.
+2. Choose **Add an entry**, **Edit an entry**, or **Delete an entry**.
+3. For a memorial, choose a Gregorian or Hebrew date of death. With a Gregorian
+   date, check **After nightfall** when applicable: the integration converts the
+   following civil day to obtain the retained Hebrew date. The original civil
+   date and the checkbox are preserved when editing.
+4. Review the retained date and confirm. Sensors update immediately.
+
+Birthdays use Gregorian dates. For Hebrew memorial dates, the year can be left
+empty if unknown. All configured instances share the same list. General
+integration settings remain available under **General settings**.
+
+A Hebrew date may already have started at night while its daytime civil date
+is tomorrow. Direct Hebrew input accepts that date, consistently with checking
+**After nightfall** for a Gregorian date of today. Later dates are rejected.
+
+For the complete dashboard interface, add a management card:
+
+```yaml
+type: custom:hmemorial-manager-card
+language: fr
+```
+
+The card is loaded by the existing `/hmemorial/hmemorial-card.js` module resource.
+Alternatively, register `/hmemorial/hmemorial-manager.js` as a JavaScript module
+resource. It lists all entries, supports search and date conversion previews,
+and asks for confirmation before deleting a record. An administrator account is
+required. The interface supports English, French, and Hebrew.
+
+Entries are saved using Home Assistant's versioned storage at
+`.storage/hmemorial.entries`, outside the integration folder. Include Home
+Assistant configuration in your backups; do not edit `.storage` manually.
+
+### Import of existing text files
+
+On the first start of 1.2.0, HMemorial imports these files from
+`custom_components/hmemorial/userfiles/`:
 - `data_memorial.txt` (Hebrew dates)
 - `data_birthday.txt` (Gregorian dates)
 
@@ -103,10 +141,15 @@ Dan, 1975-05-15
 ```
 
 Notes:
-- Files are read every 60 seconds.
-- If the memorial year is empty, the default is 5785.
-- Marketplace and HACS preserve `userfiles/` across updates. Keep a separate
-  backup of your data as well.
+- Import happens once. Subsequent text-file edits are not synchronized. Use the
+  interface after migration. Deleting all entries does not reimport old files.
+- Original files are kept unchanged. Invalid lines are reported in the logs and
+  on the management card with file names and line numbers. Recreate these entries
+  through the interface after checking their dates.
+- Lines containing invalid UTF-8 bytes are reported and skipped individually;
+  valid entries and the other file can still be imported.
+- An unknown Hebrew year remains unknown in storage.
+- Marketplace and HACS still preserve `userfiles/`. Keep a separate backup.
 
 ## Entities
 Memorial sensors (state = number of events, attributes include `events` list):
@@ -167,6 +210,29 @@ dashboard resource for an integration. The compatibility copy in
    Users can install through the repository link while the submission is reviewed.
 
 See the [Marketplace publishing guide](https://contributors.home-assistant.io/marketplace/guides/integrations/).
+
+## Development checks
+
+Run the Home Assistant tests on Linux with Python 3.14:
+
+```sh
+python -m pip install -r requirements_test.txt
+python -m pytest -p pytest_homeassistant -q
+```
+
+The standalone browser regression tests exercise calendar switching, delayed
+conversion responses, and live changes of card title and language:
+
+```sh
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+python tests/browser_regressions.py
+```
+
+They use an installed Google Chrome when available, otherwise Playwright's
+Chromium. Set `CHROME_BIN` to use another compatible browser executable. The
+fixture simulates the Home Assistant shell and transport; the Python suite
+separately tests the real backend and authenticated WebSocket commands.
 
 ## Troubleshooting
 - Check Home Assistant logs for `hmemorial`.
