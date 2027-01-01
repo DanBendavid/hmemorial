@@ -1,3 +1,9 @@
+# 1.2.1
+
+## Changes
+
+- Update the integration version to 1.2.1. No functional changes from 1.2.0.
+
 # 1.2.0
 
 ## Changes
