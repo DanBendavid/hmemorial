@@ -4,49 +4,53 @@
       "user": {
         "data": {
           "tradition": "Tradition",
-          "language": "Language",
-          "diaspora": "Diaspora (outside Israel)",
-          "enable_memorial": "Enable memorials",
+          "language": "Prayer information language",
+          "diaspora": "Location outside Israel (diaspora)",
+          "enable_memorial": "Enable death anniversaries (Yahrzeit)",
           "enable_birthday": "Enable birthdays",
-          "prayer_only": "Prayer sensors only",
           "location": "Location (country/city)",
           "elevation": "Elevation (m)",
-          "time_zone": "Time zone"
+          "time_zone": "Time zone",
+          "enable_prayers": "Enable prayers",
+          "enable_tekufot": "Enable Tekufot"
         },
         "data_description": {
           "tradition": "Nusach/tradition for prayer sensors.",
-          "language": "Language to use for display (does not change Hebrew date).",
-          "diaspora": "Enable if your location is outside Israel.",
-          "enable_memorial": "Create memorial sensors (today, tomorrow, current week).",
-          "enable_birthday": "Create birthday sensors (today, tomorrow, current week).",
-          "prayer_only": "Create only Bircat Hachanim, Parasha Hayom, and Tahanounim sensors.",
+          "language": "Choose the display language for prayer information.",
+          "diaspora": "Enable this option if you live outside Israel.",
+          "enable_memorial": "Create sensors for memorials today, tomorrow and during the current Shabbat week.",
+          "enable_birthday": "Create sensors for birthdays today, tomorrow and over the next seven days.",
           "location": "Pick a country/city or move the map pin. Coordinates are used for calendar calculations.",
           "elevation": "Elevation in meters above sea level.",
-          "time_zone": "Time zone to use for correct calendar times."
+          "time_zone": "Time zone to use for correct calendar times.",
+          "enable_prayers": "Create the Bircat Hachanim, daily Parasha and Tahanounim sensors.",
+          "enable_tekufot": "Show the dates and times of the Hebrew year’s four Tekufot: Nissan, Tammuz, Tishrei and Tevet. Times are approximate."
         }
       },
       "reconfigure": {
         "data": {
           "tradition": "Tradition",
-          "language": "Language",
-          "diaspora": "Diaspora (outside Israel)",
-          "enable_memorial": "Enable memorials",
+          "language": "Prayer information language",
+          "diaspora": "Location outside Israel (diaspora)",
+          "enable_memorial": "Enable death anniversaries (Yahrzeit)",
           "enable_birthday": "Enable birthdays",
-          "prayer_only": "Prayer sensors only",
           "location": "Location (country/city)",
           "elevation": "Elevation (m)",
-          "time_zone": "Time zone"
+          "time_zone": "Time zone",
+          "enable_prayers": "Enable prayers",
+          "enable_tekufot": "Enable Tekufot"
         },
         "data_description": {
           "tradition": "Nusach/tradition for prayer sensors.",
-          "language": "Language to use for display (does not change Hebrew date).",
-          "diaspora": "Enable if your location is outside Israel.",
-          "enable_memorial": "Create memorial sensors (today, tomorrow, current week).",
-          "enable_birthday": "Create birthday sensors (today, tomorrow, current week).",
-          "prayer_only": "Create only Bircat Hachanim, Parasha Hayom, and Tahanounim sensors.",
+          "language": "Choose the display language for prayer information.",
+          "diaspora": "Enable this option if you live outside Israel.",
+          "enable_memorial": "Create sensors for memorials today, tomorrow and during the current Shabbat week.",
+          "enable_birthday": "Create sensors for birthdays today, tomorrow and over the next seven days.",
           "location": "Pick a country/city or move the map pin. Coordinates are used for calendar calculations.",
           "elevation": "Elevation in meters above sea level.",
-          "time_zone": "Time zone to use for correct calendar times."
+          "time_zone": "Time zone to use for correct calendar times.",
+          "enable_prayers": "Create the Bircat Hachanim, daily Parasha and Tahanounim sensors.",
+          "enable_tekufot": "Show the dates and times of the Hebrew year’s four Tekufot: Nissan, Tammuz, Tishrei and Tevet. Times are approximate."
         }
       }
     }
@@ -58,48 +62,48 @@
         "description": "Memorials and birthdays are shared by all HMemorial instances.",
         "menu_options": {
           "settings": "General settings",
-          "add_entry": "Add an entry",
-          "edit_entry": "Edit an entry",
-          "delete_entry": "Delete an entry"
+          "memorials": "Deaths",
+          "birthdays": "Birthdays"
         }
       },
       "settings": {
         "title": "General settings",
         "data": {
-          "language": "Language",
+          "language": "Prayer information language",
           "tradition": "Tradition",
-          "diaspora": "Diaspora (outside Israel)",
-          "enable_memorial": "Enable memorials",
+          "diaspora": "Location outside Israel (diaspora)",
+          "enable_memorial": "Enable death anniversaries (Yahrzeit)",
           "enable_birthday": "Enable birthdays",
-          "prayer_only": "Prayer sensors only",
           "location": "Location (country/city)",
           "elevation": "Elevation (m)",
           "time_zone": "Time zone",
           "candle_lighting_minutes_before_sunset": "Minutes before sunset for candle lighting",
-          "havdalah_minutes_after_sunset": "Minutes after sunset for Havdalah"
+          "havdalah_minutes_after_sunset": "Minutes after sunset for Havdalah",
+          "enable_prayers": "Enable prayers",
+          "enable_tekufot": "Enable Tekufot"
         },
         "data_description": {
-          "language": "Language to use for prayer sensors.",
+          "language": "Choose the display language for prayer information.",
           "tradition": "Nusach/Tradition to use for prayer sensors.",
-          "diaspora": "Enable if your location is outside Israel.",
-          "enable_memorial": "Create memorial sensors (today, tomorrow, current week).",
-          "enable_birthday": "Create birthday sensors (today, tomorrow, current week).",
-          "prayer_only": "Create only Bircat Hachanim, Parasha Hayom, and Tahanounim sensors.",
+          "diaspora": "Enable this option if you live outside Israel.",
+          "enable_memorial": "Create sensors for memorials today, tomorrow and during the current Shabbat week.",
+          "enable_birthday": "Create sensors for birthdays today, tomorrow and over the next seven days.",
           "location": "Pick a country/city or move the map pin. Coordinates are used for calendar calculations.",
           "elevation": "Elevation in meters above sea level.",
           "time_zone": "Time zone to use for correct calendar times.",
           "candle_lighting_minutes_before_sunset": "Defaults to 18 minutes. In Israel you probably want to use 20/30/40 depending on your location. Outside of Israel you probably want to use 18/24.",
-          "havdalah_minutes_after_sunset": "Setting this to 0 means 36 minutes as fixed degrees (8.5°) will be used instead"
+          "havdalah_minutes_after_sunset": "Setting this to 0 means 36 minutes as fixed degrees (8.5°) will be used instead",
+          "enable_prayers": "Create the Bircat Hachanim, daily Parasha and Tahanounim sensors.",
+          "enable_tekufot": "Show the dates and times of the Hebrew year’s four Tekufot: Nissan, Tammuz, Tishrei and Tevet. Times are approximate."
         }
       },
       "add_entry": {
         "title": "Add an entry",
         "data": {
-          "kind": "Event type",
           "calendar": "Calendar for the date of death"
         },
         "data_description": {
-          "calendar": "Birthdays always use the Gregorian calendar."
+          "calendar": "Select the calendar for the date of death."
         }
       },
       "edit_entry": {
@@ -122,11 +126,15 @@
           "after_night": "After nightfall",
           "hebrew_day": "Hebrew day",
           "hebrew_month": "Hebrew month",
-          "hebrew_year": "Hebrew year (optional)"
+          "hebrew_year": "Hebrew year (optional)",
+          "gregorian_day": "Day",
+          "gregorian_month": "Month",
+          "gregorian_year": "Year"
         },
         "data_description": {
           "after_night": "If checked, the following Hebrew day is retained for the memorial.",
-          "hebrew_year": "Leave empty if unknown."
+          "hebrew_year": "Leave empty if unknown.",
+          "gregorian_year": "Type the year directly, for example 1948 or 1975."
         }
       },
       "entry_confirm": {
@@ -136,6 +144,22 @@
       "delete_confirm": {
         "title": "Confirm deletion",
         "description": "Delete **{name}** from the list shared by all HMemorial instances?"
+      },
+      "memorials": {
+        "title": "Manage deaths",
+        "menu_options": {
+          "add_entry": "Add a death",
+          "edit_entry": "Edit a death",
+          "delete_entry": "Delete a death"
+        }
+      },
+      "birthdays": {
+        "title": "Manage birthdays",
+        "menu_options": {
+          "add_entry": "Add a birthday",
+          "edit_entry": "Edit a birthday",
+          "delete_entry": "Delete a birthday"
+        }
       }
     },
     "error": {
@@ -194,6 +218,22 @@
         "12": "Tammuz",
         "13": "Av",
         "14": "Elul"
+      }
+    },
+    "gregorian_month": {
+      "options": {
+        "1": "January",
+        "2": "February",
+        "3": "March",
+        "4": "April",
+        "5": "May",
+        "6": "June",
+        "7": "July",
+        "8": "August",
+        "9": "September",
+        "10": "October",
+        "11": "November",
+        "12": "December"
       }
     }
   }

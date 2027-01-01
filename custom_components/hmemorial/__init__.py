@@ -25,9 +25,16 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from .const import (
     CONF_CANDLE_LIGHT_MINUTES,
     CONF_DIASPORA,
+    CONF_ENABLE_BIRTHDAY,
+    CONF_ENABLE_MEMORIAL,
+    CONF_ENABLE_PRAYERS,
+    CONF_ENABLE_TEKUFOT,
     CONF_HAVDALAH_OFFSET_MINUTES,
+    CONF_PRAYER_ONLY,
     DEFAULT_CANDLE_LIGHT,
     DEFAULT_DIASPORA,
+    DEFAULT_ENABLE_BIRTHDAY,
+    DEFAULT_ENABLE_MEMORIAL,
     DEFAULT_HAVDALAH_OFFSET_MINUTES,
     DEFAULT_LANGUAGE,
     DOMAIN,
@@ -161,6 +168,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Migrate old entry."""
 
     _LOGGER.debug("Migrating from version %s", entry.version)
+    if entry.version > 4:
+        return False
 
     memorial_birthday_keys = {
         "memorial_today",
@@ -196,6 +205,31 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if entry.version < 3:
         await er.async_migrate_entries(hass, entry.entry_id, update_unique_id)
-        hass.config_entries.async_update_entry(entry, version=3)
+
+    if entry.version < 4:
+        data, options = dict(entry.data), dict(entry.options)
+        merged = {**data, **options}
+        prayer_only = merged.get(CONF_PRAYER_ONLY, False)
+        features = {
+            CONF_ENABLE_MEMORIAL: merged.get(
+                CONF_ENABLE_MEMORIAL, DEFAULT_ENABLE_MEMORIAL
+            )
+            and not prayer_only,
+            CONF_ENABLE_BIRTHDAY: merged.get(
+                CONF_ENABLE_BIRTHDAY, DEFAULT_ENABLE_BIRTHDAY
+            )
+            and not prayer_only,
+            # Prayer sensors and their Tekufot attributes were always present.
+            CONF_ENABLE_PRAYERS: merged.get(CONF_ENABLE_PRAYERS, True),
+            CONF_ENABLE_TEKUFOT: merged.get(CONF_ENABLE_TEKUFOT, True),
+        }
+        data.pop(CONF_PRAYER_ONLY, None)
+        options.pop(CONF_PRAYER_ONLY, None)
+        # Resolve option precedence once, retaining unrelated settings in place.
+        for key in features:
+            options.pop(key, None)
+        hass.config_entries.async_update_entry(
+            entry, data={**data, **features}, options=options, version=4
+        )
 
     return True

@@ -4,49 +4,53 @@
       "user": {
         "data": {
           "tradition": "Tradition",
-          "language": "Langue",
-          "diaspora": "Diaspora (hors Israël)",
-          "enable_memorial": "Activer les mémoriaux",
-          "enable_birthday": "Activer les anniversaires",
-          "prayer_only": "Capteurs de prière uniquement",
+          "language": "Langue des informations de prière",
+          "diaspora": "Localisation hors d’Israël (diaspora)",
+          "enable_memorial": "Activer les anniversaires de décès (Yahrzeit)",
+          "enable_birthday": "Activer les anniversaires de naissance",
           "location": "Localisation (pays/ville)",
           "elevation": "Altitude (m)",
-          "time_zone": "Fuseau horaire"
+          "time_zone": "Fuseau horaire",
+          "enable_prayers": "Activer les prières",
+          "enable_tekufot": "Activer les Tekoufot"
         },
         "data_description": {
           "tradition": "Nusach/tradition pour les capteurs de prière.",
-          "language": "Langue d'affichage (ne modifie pas la date hébraïque).",
-          "diaspora": "Activez si votre localisation est en dehors d'Israël.",
-          "enable_memorial": "Crée les capteurs mémorial (aujourd'hui, demain, semaine en cours).",
-          "enable_birthday": "Crée les capteurs anniversaire (aujourd'hui, demain, semaine en cours).",
-          "prayer_only": "Crée uniquement les capteurs Bircat Hachanim, Parasha Hayom et Tahanounim.",
+          "language": "Choisissez la langue d’affichage des informations de prière.",
+          "diaspora": "Activez cette option si votre lieu de résidence se situe hors d’Israël.",
+          "enable_memorial": "Crée les capteurs des commémorations prévues aujourd’hui, demain et pendant la semaine de Shabbat en cours.",
+          "enable_birthday": "Crée les capteurs des anniversaires prévus aujourd’hui, demain et dans les sept prochains jours.",
           "location": "Choisissez un pays/ville ou déplacez l'épingle sur la carte. Les coordonnées servent aux calculs.",
           "elevation": "Altitude en mètres au-dessus du niveau de la mer.",
-          "time_zone": "Fuseau horaire pour des heures de calendrier correctes."
+          "time_zone": "Fuseau horaire pour des heures de calendrier correctes.",
+          "enable_prayers": "Crée les capteurs Bircat Hachanim, Paracha du jour et Tahanounim.",
+          "enable_tekufot": "Affiche les dates et heures des quatre Tekoufot de l’année hébraïque : Nissan, Tamouz, Tichri et Tévet. Horaires indicatifs."
         }
       },
       "reconfigure": {
         "data": {
           "tradition": "Tradition",
-          "language": "Langue",
-          "diaspora": "Diaspora (hors Israël)",
-          "enable_memorial": "Activer les mémoriaux",
-          "enable_birthday": "Activer les anniversaires",
-          "prayer_only": "Capteurs de prière uniquement",
+          "language": "Langue des informations de prière",
+          "diaspora": "Localisation hors d’Israël (diaspora)",
+          "enable_memorial": "Activer les anniversaires de décès (Yahrzeit)",
+          "enable_birthday": "Activer les anniversaires de naissance",
           "location": "Localisation (pays/ville)",
           "elevation": "Altitude (m)",
-          "time_zone": "Fuseau horaire"
+          "time_zone": "Fuseau horaire",
+          "enable_prayers": "Activer les prières",
+          "enable_tekufot": "Activer les Tekoufot"
         },
         "data_description": {
           "tradition": "Nusach/tradition pour les capteurs de prière.",
-          "language": "Langue d'affichage (ne modifie pas la date hébraïque).",
-          "diaspora": "Activez si votre localisation est en dehors d'Israël.",
-          "enable_memorial": "Crée les capteurs mémorial (aujourd'hui, demain, semaine en cours).",
-          "enable_birthday": "Crée les capteurs anniversaire (aujourd'hui, demain, semaine en cours).",
-          "prayer_only": "Crée uniquement les capteurs Bircat Hachanim, Parasha Hayom et Tahanounim.",
+          "language": "Choisissez la langue d’affichage des informations de prière.",
+          "diaspora": "Activez cette option si votre lieu de résidence se situe hors d’Israël.",
+          "enable_memorial": "Crée les capteurs des commémorations prévues aujourd’hui, demain et pendant la semaine de Shabbat en cours.",
+          "enable_birthday": "Crée les capteurs des anniversaires prévus aujourd’hui, demain et dans les sept prochains jours.",
           "location": "Choisissez un pays/ville ou déplacez l'épingle sur la carte. Les coordonnées servent aux calculs.",
           "elevation": "Altitude en mètres au-dessus du niveau de la mer.",
-          "time_zone": "Fuseau horaire pour des heures de calendrier correctes."
+          "time_zone": "Fuseau horaire pour des heures de calendrier correctes.",
+          "enable_prayers": "Crée les capteurs Bircat Hachanim, Paracha du jour et Tahanounim.",
+          "enable_tekufot": "Affiche les dates et heures des quatre Tekoufot de l’année hébraïque : Nissan, Tamouz, Tichri et Tévet. Horaires indicatifs."
         }
       }
     }
@@ -58,48 +62,48 @@
         "description": "Les commémorations et anniversaires sont communs à toutes les instances de HMemorial.",
         "menu_options": {
           "settings": "Paramètres généraux",
-          "add_entry": "Ajouter une entrée",
-          "edit_entry": "Modifier une fiche",
-          "delete_entry": "Supprimer une fiche"
+          "memorials": "Décès",
+          "birthdays": "Anniversaires"
         }
       },
       "settings": {
         "title": "Paramètres généraux",
         "data": {
-          "language": "Langue",
+          "language": "Langue des informations de prière",
           "tradition": "Tradition",
-          "diaspora": "Diaspora (hors Israël)",
-          "enable_memorial": "Activer les mémoriaux",
-          "enable_birthday": "Activer les anniversaires",
-          "prayer_only": "Capteurs de prière uniquement",
+          "diaspora": "Localisation hors d’Israël (diaspora)",
+          "enable_memorial": "Activer les anniversaires de décès (Yahrzeit)",
+          "enable_birthday": "Activer les anniversaires de naissance",
           "location": "Localisation (pays/ville)",
           "elevation": "Altitude (m)",
           "time_zone": "Fuseau horaire",
           "candle_lighting_minutes_before_sunset": "Minutes avant le coucher du soleil pour l'allumage des bougies",
-          "havdalah_minutes_after_sunset": "Minutes après le coucher du soleil pour la Havdalah"
+          "havdalah_minutes_after_sunset": "Minutes après le coucher du soleil pour la Havdalah",
+          "enable_prayers": "Activer les prières",
+          "enable_tekufot": "Activer les Tekoufot"
         },
         "data_description": {
-          "language": "Langue à utiliser pour les capteurs de prière.",
+          "language": "Choisissez la langue d’affichage des informations de prière.",
           "tradition": "Nusach/tradition à utiliser pour les capteurs de prière.",
-          "diaspora": "Activez si votre localisation est en dehors d'Israël.",
-          "enable_memorial": "Crée les capteurs mémorial (aujourd'hui, demain, semaine en cours).",
-          "enable_birthday": "Crée les capteurs anniversaire (aujourd'hui, demain, semaine en cours).",
-          "prayer_only": "Crée uniquement les capteurs Bircat Hachanim, Parasha Hayom et Tahanounim.",
+          "diaspora": "Activez cette option si votre lieu de résidence se situe hors d’Israël.",
+          "enable_memorial": "Crée les capteurs des commémorations prévues aujourd’hui, demain et pendant la semaine de Shabbat en cours.",
+          "enable_birthday": "Crée les capteurs des anniversaires prévus aujourd’hui, demain et dans les sept prochains jours.",
           "location": "Choisissez un pays/ville ou déplacez l'épingle sur la carte. Les coordonnées servent aux calculs.",
           "elevation": "Altitude en mètres au-dessus du niveau de la mer.",
           "time_zone": "Fuseau horaire pour des heures de calendrier correctes.",
           "candle_lighting_minutes_before_sunset": "Par défaut 18 minutes. En Israël, vous voudrez probablement 20/30/40 selon votre lieu. Hors d'Israël, 18/24.",
-          "havdalah_minutes_after_sunset": "Mettre 0 utilise 36 minutes comme degrés fixes (8,5°)."
+          "havdalah_minutes_after_sunset": "Mettre 0 utilise 36 minutes comme degrés fixes (8,5°).",
+          "enable_prayers": "Crée les capteurs Bircat Hachanim, Paracha du jour et Tahanounim.",
+          "enable_tekufot": "Affiche les dates et heures des quatre Tekoufot de l’année hébraïque : Nissan, Tamouz, Tichri et Tévet. Horaires indicatifs."
         }
       },
       "add_entry": {
         "title": "Ajouter une entrée",
         "data": {
-          "kind": "Type d’événement",
           "calendar": "Calendrier de saisie du décès"
         },
         "data_description": {
-          "calendar": "Les anniversaires utilisent toujours le calendrier grégorien."
+          "calendar": "Sélectionnez le calendrier de la date de décès."
         }
       },
       "edit_entry": {
@@ -122,11 +126,15 @@
           "after_night": "Après la tombée de la nuit",
           "hebrew_day": "Jour hébraïque",
           "hebrew_month": "Mois hébraïque",
-          "hebrew_year": "Année hébraïque (facultatif)"
+          "hebrew_year": "Année hébraïque (facultatif)",
+          "gregorian_day": "Jour",
+          "gregorian_month": "Mois",
+          "gregorian_year": "Année"
         },
         "data_description": {
           "after_night": "Si cette case est cochée, la date hébraïque du jour suivant est retenue pour la commémoration.",
-          "hebrew_year": "Laissez vide si l’année est inconnue."
+          "hebrew_year": "Laissez vide si l’année est inconnue.",
+          "gregorian_year": "Saisissez directement l’année, par exemple 1948 ou 1975."
         }
       },
       "entry_confirm": {
@@ -136,6 +144,22 @@
       "delete_confirm": {
         "title": "Confirmer la suppression",
         "description": "Supprimer **{name}** de la liste commune à toutes les instances de HMemorial ?"
+      },
+      "memorials": {
+        "title": "Gestion des décès",
+        "menu_options": {
+          "add_entry": "Ajouter un décès",
+          "edit_entry": "Modifier un décès",
+          "delete_entry": "Supprimer un décès"
+        }
+      },
+      "birthdays": {
+        "title": "Gestion des anniversaires",
+        "menu_options": {
+          "add_entry": "Ajouter un anniversaire",
+          "edit_entry": "Modifier un anniversaire",
+          "delete_entry": "Supprimer un anniversaire"
+        }
       }
     },
     "error": {
@@ -194,6 +218,22 @@
         "12": "Tamouz",
         "13": "Av",
         "14": "Eloul"
+      }
+    },
+    "gregorian_month": {
+      "options": {
+        "1": "Janvier",
+        "2": "Février",
+        "3": "Mars",
+        "4": "Avril",
+        "5": "Mai",
+        "6": "Juin",
+        "7": "Juillet",
+        "8": "Août",
+        "9": "Septembre",
+        "10": "Octobre",
+        "11": "Novembre",
+        "12": "Décembre"
       }
     }
   }

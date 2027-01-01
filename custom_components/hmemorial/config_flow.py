@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import logging
 import zoneinfo
+from datetime import date
 from typing import Any, get_args
 
 import voluptuous as vol
@@ -22,7 +23,6 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
-    DateSelector,
     LanguageSelector,
     LanguageSelectorConfig,
     LocationSelector,
@@ -36,13 +36,16 @@ from .const import (
     CONF_DIASPORA,
     CONF_ENABLE_BIRTHDAY,
     CONF_ENABLE_MEMORIAL,
+    CONF_ENABLE_PRAYERS,
+    CONF_ENABLE_TEKUFOT,
     CONF_HAVDALAH_OFFSET_MINUTES,
-    CONF_PRAYER_ONLY,
     CONF_TRADITION,
     DEFAULT_CANDLE_LIGHT,
     DEFAULT_DIASPORA,
     DEFAULT_ENABLE_BIRTHDAY,
     DEFAULT_ENABLE_MEMORIAL,
+    DEFAULT_ENABLE_PRAYERS,
+    DEFAULT_ENABLE_TEKUFOT,
     DEFAULT_HAVDALAH_OFFSET_MINUTES,
     DEFAULT_LANGUAGE,
     DEFAULT_NAME,
@@ -116,7 +119,12 @@ def _get_options_schema(
                 default=merged.get(CONF_ENABLE_BIRTHDAY, DEFAULT_ENABLE_BIRTHDAY),
             ): BooleanSelector(),
             vol.Optional(
-                CONF_PRAYER_ONLY, default=merged.get(CONF_PRAYER_ONLY, False)
+                CONF_ENABLE_PRAYERS,
+                default=merged.get(CONF_ENABLE_PRAYERS, DEFAULT_ENABLE_PRAYERS),
+            ): BooleanSelector(),
+            vol.Optional(
+                CONF_ENABLE_TEKUFOT,
+                default=merged.get(CONF_ENABLE_TEKUFOT, DEFAULT_ENABLE_TEKUFOT),
             ): BooleanSelector(),
             vol.Optional(CONF_LOCATION, default=location_default): LocationSelector(),
             vol.Optional(CONF_ELEVATION, default=default_elev): vol.Coerce(int),
@@ -137,9 +145,7 @@ def _get_options_schema(
     )
 
 
-def _get_data_schema(
-    hass: HomeAssistant, prayer_only_default: bool = False
-) -> vol.Schema:
+def _get_data_schema(hass: HomeAssistant, events_enabled: bool = True) -> vol.Schema:
     """Créer le schéma Voluptuous pour la configuration initiale."""
     # Valeurs par défaut récupérées de la config HA
     default_lat = hass.config.latitude
@@ -161,13 +167,16 @@ def _get_data_schema(
             ),
             vol.Required(CONF_DIASPORA, default=DEFAULT_DIASPORA): BooleanSelector(),
             vol.Optional(
-                CONF_ENABLE_MEMORIAL, default=DEFAULT_ENABLE_MEMORIAL
+                CONF_ENABLE_MEMORIAL, default=DEFAULT_ENABLE_MEMORIAL and events_enabled
             ): BooleanSelector(),
             vol.Optional(
-                CONF_ENABLE_BIRTHDAY, default=DEFAULT_ENABLE_BIRTHDAY
+                CONF_ENABLE_BIRTHDAY, default=DEFAULT_ENABLE_BIRTHDAY and events_enabled
             ): BooleanSelector(),
             vol.Optional(
-                CONF_PRAYER_ONLY, default=prayer_only_default
+                CONF_ENABLE_PRAYERS, default=DEFAULT_ENABLE_PRAYERS
+            ): BooleanSelector(),
+            vol.Optional(
+                CONF_ENABLE_TEKUFOT, default=DEFAULT_ENABLE_TEKUFOT
             ): BooleanSelector(),
             vol.Optional(CONF_LOCATION, default=location_default): LocationSelector(),
             vol.Optional(CONF_ELEVATION, default=default_elev): vol.Coerce(int),
@@ -181,7 +190,7 @@ def _get_data_schema(
 class HmemorialConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Gérer le flux de configuration pour Hmemorial."""
 
-    VERSION = 3  # Numéro de version du schéma
+    VERSION = 4  # Independent event, prayer and Tekufot controls.
 
     @staticmethod
     @callback
@@ -207,10 +216,9 @@ class HmemorialConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 data=user_input,
             )
 
-        prayer_only_default = bool(self._async_current_entries())
         return self.async_show_form(
             step_id="user",
-            data_schema=_get_data_schema(self.hass, prayer_only_default),
+            data_schema=_get_data_schema(self.hass, not self._async_current_entries()),
             errors=errors,
         )
 
@@ -224,7 +232,21 @@ class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
         """Keep general settings and event management accessible together."""
         return self.async_show_menu(
             step_id="init",
-            menu_options=["settings", "add_entry", "edit_entry", "delete_entry"],
+            menu_options=["settings", "memorials", "birthdays"],
+        )
+
+    async def async_step_memorials(self, user_input=None):
+        self._entry_kind = "memorial"
+        return self.async_show_menu(
+            step_id="memorials",
+            menu_options=["add_entry", "edit_entry", "delete_entry"],
+        )
+
+    async def async_step_birthdays(self, user_input=None):
+        self._entry_kind = "birthday"
+        return self.async_show_menu(
+            step_id="birthdays",
+            menu_options=["add_entry", "edit_entry", "delete_entry"],
         )
 
     async def async_step_settings(self, user_input=None):
@@ -242,21 +264,23 @@ class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
         )
 
     async def async_step_add_entry(self, user_input=None):
-        if user_input is not None:
+        kind = getattr(self, "_entry_kind", None)
+        if user_input is not None or kind == "birthday":
+            user_input = user_input or {}
+            self._entry_kind = kind or user_input.get("kind", "memorial")
             self._record_id = None
             self._revision = None
-            self._draft = dict(user_input)
+            self._draft = {
+                "kind": self._entry_kind,
+                "calendar": "gregorian"
+                if self._entry_kind == "birthday"
+                else user_input.get("calendar", "gregorian"),
+            }
             return await self.async_step_entry()
         return self.async_show_form(
             step_id="add_entry",
             data_schema=vol.Schema(
                 {
-                    vol.Required("kind", default="memorial"): SelectSelector(
-                        SelectSelectorConfig(
-                            options=["memorial", "birthday"],
-                            translation_key="event_kind",
-                        )
-                    ),
                     vol.Required("calendar", default="gregorian"): SelectSelector(
                         SelectSelectorConfig(
                             options=["gregorian", "hebrew"],
@@ -269,7 +293,10 @@ class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
 
     async def _select_entry(self, step_id, user_input):
         store = await async_get_event_store(self.hass)
-        records = store.snapshot()["records"]
+        kind = getattr(self, "_entry_kind", "memorial")
+        records = [
+            record for record in store.snapshot()["records"] if record["kind"] == kind
+        ]
         if not records:
             return self.async_abort(reason="no_entries")
         if user_input is not None:
@@ -314,27 +341,70 @@ class HmemorialOptionsFlowHandler(config_entries.OptionsFlow):
         errors = {}
         if user_input is not None:
             draft = {**self._draft, **user_input}
+            civil = draft["kind"] == "birthday" or draft.get("calendar") == "gregorian"
+            if civil and any(
+                key in user_input
+                for key in ("gregorian_day", "gregorian_month", "gregorian_year")
+            ):
+                draft.pop("date", None)
+                try:
+                    draft["date"] = date(
+                        int(user_input["gregorian_year"]),
+                        int(user_input["gregorian_month"]),
+                        int(user_input["gregorian_day"]),
+                    ).isoformat()
+                except (KeyError, ValueError, TypeError):
+                    errors["base"] = "invalid_date"
             # Leaving the optional year blank must clear a previously known year.
             if draft["kind"] == "memorial" and draft.get("calendar") == "hebrew":
                 draft["hebrew_year"] = user_input.get("hebrew_year")
                 draft["hebrew_month"] = int(user_input["hebrew_month"])
-            try:
-                self._validated = validate_entry(draft)
-            except EntryValidationError as err:
-                errors[err.field] = err.code
-                self._draft = draft
-            else:
-                self._draft = draft
-                return await self.async_step_entry_confirm()
+            if not errors:
+                try:
+                    self._validated = validate_entry(draft)
+                except EntryValidationError as err:
+                    errors["base" if err.field == "date" else err.field] = err.code
+                else:
+                    self._draft = draft
+                    return await self.async_step_entry_confirm()
+            self._draft = draft
         draft = self._draft
         schema = {vol.Required("name", default=draft.get("name", "")): TextSelector()}
         if draft["kind"] == "birthday" or draft.get("calendar") == "gregorian":
-            marker = (
-                vol.Required("date", default=draft["date"])
-                if draft.get("date")
-                else vol.Required("date")
-            )
-            schema[marker] = DateSelector()
+            parts = {}
+            if draft.get("date"):
+                try:
+                    existing = date.fromisoformat(draft["date"])
+                    parts = {
+                        "gregorian_day": existing.day,
+                        "gregorian_month": existing.month,
+                        "gregorian_year": existing.year,
+                    }
+                except ValueError:
+                    pass
+            for key, maximum in (
+                ("gregorian_day", 31),
+                ("gregorian_month", 12),
+                ("gregorian_year", 9999),
+            ):
+                value = draft.get(key, parts.get(key))
+                marker = (
+                    vol.Required(
+                        key, default=str(value) if key == "gregorian_month" else value
+                    )
+                    if value is not None
+                    else vol.Required(key)
+                )
+                schema[marker] = (
+                    SelectSelector(
+                        SelectSelectorConfig(
+                            options=[str(month) for month in range(1, 13)],
+                            translation_key="gregorian_month",
+                        )
+                    )
+                    if key == "gregorian_month"
+                    else vol.All(vol.Coerce(int), vol.Range(min=1, max=maximum))
+                )
             if draft["kind"] == "memorial":
                 schema[
                     vol.Required("after_night", default=draft.get("after_night", False))

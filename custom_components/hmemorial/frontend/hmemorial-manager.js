@@ -1,12 +1,18 @@
 /* User data is read and written only through the authenticated HMemorial API. */
 const HM_MANAGER_TEXT = {
   en: {
+    invalidCivilDate: "Choose a valid date that is not in the future.", yearHint: "Type the year directly, for example 1948 or 1975.",
+    deaths: "Deaths", birthdays: "Birthdays", categories: "Entry categories", addMemorial: "Add a death", addBirthday: "Add a birthday", emptyMemorial: "No deaths recorded yet.", emptyBirthday: "No birthdays recorded yet.",
     title: "Manage HMemorial", add: "Add an entry", edit: "Edit entry", memorial: "Memorial", birthday: "Birthday", name: "Person’s name", death: "Date of death", birth: "Date of birth", gregorian: "Gregorian", hebrew: "Hebrew", date: "Full date", day: "Day", month: "Month", year: "Year", optional: "optional", unknownYear: "Leave the year empty if it is unknown.", afterNight: "After nightfall", nightHelp: "After nightfall, the following Hebrew day is used.", converted: "Hebrew date retained", annual: "Annual date", chooseDate: "Choose a date to see the Hebrew date.", save: "Save", saving: "Saving…", cancel: "Cancel", remove: "Delete", confirmDelete: "Delete this entry?", deleteHelp: "This removes the entry from all HMemorial instances.", saved: "Entry saved.", deleted: "Entry deleted.", search: "Search for a person", empty: "No entries yet.", noMatches: "No matching entries.", loading: "Loading entries…", retry: "Retry", admin: "An administrator account is required to manage entries.", shared: "This list is shared by all HMemorial instances.", importErrors: "Some old entries could not be imported. Check these lines in the original files:", required: "* Required fields", invalid_name: "Enter a name of 1 to 160 characters.", invalid_date: "Enter a valid date that is not in the future. Check the Hebrew month and year, including Adar I / II.", invalid_calendar: "Choose a calendar.", invalid_kind: "Choose an event type.", conflict: "This entry has changed elsewhere. Cancel and reopen it before saving.", not_found: "This entry no longer exists. Cancel to return to the list.", save_failed: "Changes could not be saved. Please try again.", unknown_error: "Unable to contact HMemorial. Check the connection and try again.", months: ["Tishrei", "Cheshvan", "Kislev", "Tevet", "Shevat", "Adar", "Adar I", "Adar II", "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"],
   },
   fr: {
+    invalidCivilDate: "Choisissez une date valide qui n’est pas dans le futur.", yearHint: "Saisissez directement l’année, par exemple 1948 ou 1975.",
+    deaths: "Décès", birthdays: "Anniversaires", categories: "Types de fiches", addMemorial: "Ajouter un décès", addBirthday: "Ajouter un anniversaire", emptyMemorial: "Aucun décès enregistré.", emptyBirthday: "Aucun anniversaire enregistré.",
     title: "Gestion HMemorial", add: "Ajouter une entrée", edit: "Modifier la fiche", memorial: "Commémoration", birthday: "Anniversaire", name: "Nom de la personne", death: "Date du décès", birth: "Date de naissance", gregorian: "Grégorien", hebrew: "Hébraïque", date: "Date complète", day: "Jour", month: "Mois", year: "Année", optional: "facultatif", unknownYear: "Laissez l’année vide si elle est inconnue.", afterNight: "Après la tombée de la nuit", nightHelp: "Après la tombée de la nuit, la date hébraïque du jour suivant est retenue.", converted: "Date hébraïque retenue", annual: "Date annuelle", chooseDate: "Choisissez une date pour afficher la date hébraïque.", save: "Enregistrer", saving: "Enregistrement…", cancel: "Annuler", remove: "Supprimer", confirmDelete: "Supprimer cette fiche ?", deleteHelp: "Cette fiche sera supprimée de toutes les instances de HMemorial.", saved: "Fiche enregistrée.", deleted: "Fiche supprimée.", search: "Rechercher une personne", empty: "Aucune fiche pour le moment.", noMatches: "Aucune fiche correspondante.", loading: "Chargement des fiches…", retry: "Réessayer", admin: "Un compte administrateur est nécessaire pour gérer les fiches.", shared: "Cette liste est commune à toutes les instances de HMemorial.", importErrors: "Certaines anciennes fiches n’ont pas pu être importées. Vérifiez ces lignes dans les fichiers d’origine :", required: "* Champs obligatoires", invalid_name: "Renseignez un nom de 1 à 160 caractères.", invalid_date: "Renseignez une date valide qui n’est pas dans le futur. Vérifiez le mois et l’année hébraïques, notamment Adar I / II.", invalid_calendar: "Choisissez un calendrier.", invalid_kind: "Choisissez un type d’événement.", conflict: "Cette fiche a été modifiée ailleurs. Annulez puis rouvrez-la avant d’enregistrer.", not_found: "Cette fiche n’existe plus. Annulez pour revenir à la liste.", save_failed: "L’enregistrement a échoué. Réessayez.", unknown_error: "Impossible de joindre HMemorial. Vérifiez la connexion puis réessayez.", months: ["Tichri", "Hechvan", "Kislev", "Tévet", "Chevat", "Adar", "Adar I", "Adar II", "Nissan", "Iyar", "Sivan", "Tamouz", "Av", "Eloul"],
   },
   he: {
+    invalidCivilDate: "יש לבחור תאריך תקין שאינו בעתיד.", yearHint: "הקלידו את השנה ישירות, למשל 1948 או 1975.",
+    deaths: "פטירות", birthdays: "ימי הולדת", categories: "סוגי רשומות", addMemorial: "הוספת פטירה", addBirthday: "הוספת יום הולדת", emptyMemorial: "אין עדיין פטירות ברשימה.", emptyBirthday: "אין עדיין ימי הולדת ברשימה.",
     title: "ניהול HMemorial", add: "הוספת רשומה", edit: "עריכת רשומה", memorial: "יום זיכרון", birthday: "יום הולדת", name: "שם", death: "תאריך פטירה", birth: "תאריך לידה", gregorian: "לועזי", hebrew: "עברי", date: "תאריך מלא", day: "יום", month: "חודש", year: "שנה", optional: "רשות", unknownYear: "אפשר להשאיר את השנה ריקה אם אינה ידועה.", afterNight: "אחרי צאת הכוכבים", nightHelp: "אחרי צאת הכוכבים משתמשים בתאריך העברי של היום הבא.", converted: "התאריך העברי שנבחר", annual: "תאריך שנתי", chooseDate: "בחרו תאריך כדי להציג את התאריך העברי.", save: "שמירה", saving: "שומר…", cancel: "ביטול", remove: "מחיקה", confirmDelete: "למחוק את הרשומה?", deleteHelp: "הרשומה תימחק מכל מופעי HMemorial.", saved: "הרשומה נשמרה.", deleted: "הרשומה נמחקה.", search: "חיפוש לפי שם", empty: "אין עדיין רשומות.", noMatches: "לא נמצאו רשומות מתאימות.", loading: "טוען רשומות…", retry: "ניסיון נוסף", admin: "נדרש חשבון מנהל לניהול הרשומות.", shared: "הרשימה משותפת לכל מופעי HMemorial.", importErrors: "חלק מהרשומות הישנות לא יובאו. בדקו את השורות הבאות בקבצים המקוריים:", required: "* שדות חובה", invalid_name: "יש להזין שם באורך 1 עד 160 תווים.", invalid_date: "יש להזין תאריך תקין שאינו בעתיד. בדקו את החודש והשנה העבריים, כולל אדר א׳ וב׳.", invalid_calendar: "בחרו לוח שנה.", invalid_kind: "בחרו סוג אירוע.", conflict: "הרשומה שונתה במקום אחר. בטלו ופתחו אותה מחדש לפני השמירה.", not_found: "הרשומה אינה קיימת עוד. בטלו כדי לחזור לרשימה.", save_failed: "השמירה נכשלה. נסו שוב.", unknown_error: "לא ניתן להתחבר ל־HMemorial. בדקו את החיבור ונסו שוב.", months: ["תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר", "אדר א׳", "אדר ב׳", "ניסן", "אייר", "סיוון", "תמוז", "אב", "אלול"],
   },
 };
@@ -16,6 +22,8 @@ class HmemorialManagerCard extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._records = [];
+    this._selectedKind = "memorial";
+    this._queries = {memorial:"", birthday:""};
     this._generation = 0;
     this._previewGeneration = 0;
   }
@@ -79,6 +87,7 @@ class HmemorialManagerCard extends HTMLElement {
     this._el("retry").hidden = retryHidden;
     this._el("add").disabled = addDisabled;
     this._renderImportWarning();
+    this._updateCategories();
     this._el("form-title").textContent = this._text(this._editing ? "edit" : "add");
     this._el("delete-name").textContent = this._deleting?.name || "";
     this._show(view);
@@ -121,6 +130,7 @@ class HmemorialManagerCard extends HTMLElement {
         .choice:has(input:checked){border-color:var(--primary-color);background:var(--secondary-background-color)}.kinds .choice{flex:1}.calendar{margin-bottom:16px}
         .dates{display:grid;grid-template-columns:.7fr 1.3fr 1fr;gap:12px}.night{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:12px;cursor:pointer}.night-help{margin-inline-start:28px}.summary{padding-top:16px;border-top:1px solid var(--divider-color)}
         .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.footer{display:flex;gap:12px;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--divider-color);flex-wrap:wrap}.footer .actions{margin-inline-start:auto}
+        .categories{display:flex;border-bottom:1px solid var(--divider-color);margin:18px 0}.categories button{flex:1;min-width:0;border:0;border-bottom:3px solid transparent;border-radius:0;font-size:14px}.categories button[aria-selected=true]{font-weight:600;border-bottom-color:var(--primary-color);background:var(--secondary-background-color)}
         .row{display:flex;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid var(--divider-color)}.person{flex:1;min-width:0;overflow-wrap:anywhere}.person strong{display:block;font-weight:500}.row .actions{flex-shrink:0}.row button{font-size:12px;padding:8px 12px}
         #search{margin-bottom:10px}.list{margin-top:8px}.danger{color:var(--error-color)}#error:empty,#notice:empty{display:none}#error{color:var(--error-color);margin:0 24px 20px}#notice{padding:12px 24px;background:var(--secondary-background-color)}#delete-name{font-weight:500;font-size:18px;overflow-wrap:anywhere}#import-warning{padding:12px 0;color:var(--primary-text-color)}small{font-size:11px;font-weight:400;color:var(--secondary-text-color)}
         @media(max-width:480px){header{padding:18px;flex-wrap:wrap}.body{padding:18px}.kinds{flex-direction:column}.dates{grid-template-columns:.7fr 1.3fr}.year{grid-column:1/-1}.row{align-items:flex-start;flex-wrap:wrap}.row .actions{margin-inline-start:auto}h2{font-size:20px}#error{margin-inline:18px}}
@@ -131,8 +141,14 @@ class HmemorialManagerCard extends HTMLElement {
         <p id="notice" role="status"></p>
         <div class="body">
           <section id="list-view"><p class="help">${t("shared")}</p><div id="import-warning" role="status" hidden></div>
+            <div class="categories" role="tablist" aria-label="${t("categories")}">
+              <button id="list-memorial" type="button" role="tab" aria-controls="entries-panel" aria-selected="true">${t("deaths")}</button>
+              <button id="list-birthday" type="button" role="tab" aria-controls="entries-panel" aria-selected="false">${t("birthdays")}</button>
+            </div>
+            <div id="entries-panel" role="tabpanel" aria-labelledby="list-memorial">
             <label class="field" for="search"><span>${t("search")}</span><input id="search" type="search"></label>
             <p id="loading" role="status">${t("loading")}</p><button id="retry" type="button" hidden>${t("retry")}</button><div id="entries" class="list"></div>
+            </div>
           </section>
           <section id="edit-view" hidden><h3 id="form-title"></h3>
             <form id="form">
@@ -145,7 +161,7 @@ class HmemorialManagerCard extends HTMLElement {
                 <label class="choice"><input id="calendar-gregorian" name="calendar" type="radio" value="gregorian" checked>${t("gregorian")}</label>
                 <label class="choice"><input id="calendar-hebrew" name="calendar" type="radio" value="hebrew">${t("hebrew")}</label>
               </div>
-              <fieldset id="gregorian-death"><label class="field" for="death-date"><span>${t("date")} *</span><input id="death-date" type="date" min="0001-01-01" required></label>
+              <fieldset id="gregorian-death">${this._civilFields("death")}
                 <label class="night"><input id="after-night" type="checkbox" aria-describedby="night-help">${t("afterNight")}</label><p class="help night-help" id="night-help">${t("nightHelp")}</p>
               </fieldset>
               <fieldset id="hebrew-death" disabled hidden><div class="dates">
@@ -153,7 +169,7 @@ class HmemorialManagerCard extends HTMLElement {
                 <label class="field" for="month"><span>${t("month")} *</span><select id="month" required><option value="">—</option></select></label>
                 <label class="field year" for="year"><span>${t("year")} <small>${t("optional")}</small></span><input id="year" type="number" min="1" max="9999" step="1" inputmode="numeric"></label>
               </div><p class="help">${t("unknownYear")}</p></fieldset></fieldset>
-              <fieldset id="birth" disabled hidden><legend>${t("birth")}</legend><label class="field" for="birth-date"><span>${t("date")} *</span><input id="birth-date" type="date" min="0001-01-01" required></label></fieldset>
+              <fieldset id="birth" disabled hidden><legend>${t("birth")}</legend>${this._civilFields("birth")}</fieldset>
               <div class="summary" aria-live="polite" aria-atomic="true"><strong id="summary-label">${t("converted")}</strong><p id="summary"></p></div>
               <div class="footer"><small>${t("required")}</small><div class="actions"><button id="cancel" type="button">${t("cancel")}</button><button id="save" class="primary" type="submit">${t("save")}</button></div></div>
             </form>
@@ -164,22 +180,36 @@ class HmemorialManagerCard extends HTMLElement {
     this.shadowRoot.querySelector("h2").textContent = this._config?.title || t("title");
     for (let d = 1; d <= 30; d++) this._el("day").add(new Option(String(d), String(d)));
     this._strings.months.forEach((label, index) => this._el("month").add(new Option(label, String(index + 1))));
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-    this._el("death-date").max = today; this._el("birth-date").max = today;
+    const monthFormat = new Intl.DateTimeFormat(this._lang, {month:"long", calendar:"gregory", timeZone:"UTC"});
+    for (const prefix of ["birth", "death"]) {
+      for (let day=1;day<=31;day++) this._el(prefix + "-day").add(new Option(String(day),String(day)));
+      for (let month=1;month<=12;month++) this._el(prefix + "-month").add(new Option(monthFormat.format(new Date(Date.UTC(2000,month-1,1))),String(month)));
+    }
     this._el("add").addEventListener("click", () => this._openForm());
     this._el("cancel").addEventListener("click", () => this._show("list"));
     this._el("search").addEventListener("input", () => this._renderList());
+    for (const kind of ["memorial", "birthday"]) {
+      const tab = this._el("list-" + kind);
+      tab.addEventListener("click", () => this._selectKind(kind));
+      tab.addEventListener("keydown", event => {
+        if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+        event.preventDefault();
+        const next = event.key === "Home" ? "memorial" : event.key === "End" ? "birthday" : kind === "memorial" ? "birthday" : "memorial";
+        this._selectKind(next); this._el("list-" + next).focus();
+      });
+    }
     this._el("retry").addEventListener("click", () => this._connect());
     this._el("form").addEventListener("change", () => this._updateForm());
     this._el("form").addEventListener("input", event => {
       this._previewGeneration++;
       if (["day", "month", "year"].includes(event.target.id)) this._pendingConversion = null;
+      for (const prefix of ["birth", "death"]) if (event.target.id.startsWith(prefix + "-")) this._civilDate(prefix);
     });
     this._el("form").addEventListener("submit", event => { event.preventDefault(); this._save(); });
     this._el("delete-cancel").addEventListener("click", () => this._show("list"));
     this._el("delete-confirm").addEventListener("click", () => this._delete());
     this._rendered = true;
+    this._updateCategories();
   }
 
   async _connect() {
@@ -220,12 +250,35 @@ class HmemorialManagerCard extends HTMLElement {
     return `${entry.hebrew_day} ${this._strings.months[entry.hebrew_month - 1]}${entry.hebrew_year ? " " + entry.hebrew_year : ""}`;
   }
 
+  _selectKind(kind) {
+    if (kind !== this._selectedKind) {
+      this._queries[this._selectedKind] = this._el("search").value;
+      this._selectedKind = kind;
+      this._el("search").value = this._queries[kind];
+    }
+    this._renderList();
+  }
+
+  _updateCategories() {
+    for (const kind of ["memorial", "birthday"]) {
+      const selected = kind === this._selectedKind;
+      const tab = this._el("list-" + kind);
+      const count = this._records.filter(entry => entry.kind === kind).length;
+      tab.textContent = `${this._text(kind === "memorial" ? "deaths" : "birthdays")} (${count})`;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    this._el("entries-panel").setAttribute("aria-labelledby", "list-" + this._selectedKind);
+    this._el("add").textContent = this._text(this._selectedKind === "memorial" ? "addMemorial" : "addBirthday");
+  }
+
   _renderList() {
+    this._updateCategories();
     const target = this._el("entries"); target.replaceChildren();
     const query = this._el("search").value.trim().toLocaleLowerCase(this._lang);
-    const records = this._records.filter(entry => entry.name.toLocaleLowerCase(this._lang).includes(query)).sort((a,b) => a.name.localeCompare(b.name, this._lang));
+    const records = this._records.filter(entry => entry.kind === this._selectedKind && entry.name.toLocaleLowerCase(this._lang).includes(query)).sort((a,b) => a.name.localeCompare(b.name, this._lang));
     if (!records.length) {
-      const message = document.createElement("p"); message.textContent = this._text(query ? "noMatches" : "empty"); target.append(message); return;
+      const message = document.createElement("p"); message.textContent = this._text(query ? "noMatches" : this._selectedKind === "memorial" ? "emptyMemorial" : "emptyBirthday"); target.append(message); return;
     }
     for (const entry of records) {
       const row = document.createElement("div"); row.className = "row";
@@ -260,14 +313,15 @@ class HmemorialManagerCard extends HTMLElement {
     this._gregorianPreview = null;
     this._pendingConversion = null;
     this._el("form").reset();
+    this._el("kind-" + this._selectedKind).checked = true;
     this._el("form-title").textContent = this._text(entry ? "edit" : "add");
     this._el("notice").textContent = "";
     if (entry) {
       this._el("kind-" + entry.kind).checked = true;
       this._el("calendar-" + entry.calendar).checked = true;
       this._el("name").value = entry.name;
-      this._el("death-date").value = entry.kind === "memorial" ? entry.date || "" : "";
-      this._el("birth-date").value = entry.kind === "birthday" ? entry.date : "";
+      this._setCivilDate("death", entry.kind === "memorial" ? entry.date : "");
+      this._setCivilDate("birth", entry.kind === "birthday" ? entry.date : "");
       this._el("after-night").checked = Boolean(entry.after_night);
       this._el("day").value = entry.hebrew_day || "";
       this._el("month").value = entry.hebrew_month || "";
@@ -280,8 +334,8 @@ class HmemorialManagerCard extends HTMLElement {
     const memorial = this._el("kind-memorial").checked;
     const gregorian = this._el("calendar-gregorian").checked;
     const record = {kind: memorial ? "memorial" : "birthday", name: this._el("name").value, calendar: gregorian || !memorial ? "gregorian" : "hebrew"};
-    if (!memorial) record.date = this._el("birth-date").value;
-    else if (gregorian) Object.assign(record, {date: this._el("death-date").value, after_night: this._el("after-night").checked});
+    if (!memorial) record.date = this._civilDate("birth");
+    else if (gregorian) Object.assign(record, {date: this._civilDate("death"), after_night: this._el("after-night").checked});
     else Object.assign(record, {hebrew_day: Number(this._el("day").value), hebrew_month: Number(this._el("month").value), hebrew_year: this._el("year").value ? Number(this._el("year").value) : null});
     return record;
   }
@@ -296,11 +350,11 @@ class HmemorialManagerCard extends HTMLElement {
     if (toGregorian && !this._pendingConversion && !this._matchesGregorianPreview()) {
       // A manually changed Hebrew date no longer describes the cached civil
       // source. Require a fresh civil date instead of restoring the old one.
-      this._el("death-date").value = "";
+      this._setCivilDate("death", "");
       this._el("after-night").checked = false;
       record = this._draft();
     }
-    if (toHebrew) this._pendingConversion = {kind:"memorial", name:record.name, calendar:"gregorian", date:this._el("death-date").value, after_night:this._el("after-night").checked};
+    if (toHebrew) this._pendingConversion = {kind:"memorial", name:record.name, calendar:"gregorian", date:this._civilDate("death"), after_night:this._el("after-night").checked};
     if (mode !== "memorial/hebrew") this._pendingConversion = null;
     const preview = this._pendingConversion || record;
     if (memorial && (gregorian || toHebrew)) {
@@ -337,6 +391,42 @@ class HmemorialManagerCard extends HTMLElement {
     this._el("year").value = record?.hebrew_year || "";
   }
 
+  _civilFields(prefix) {
+    const t = key => this._text(key);
+    return `<div class="dates">
+      <label class="field" for="${prefix}-day"><span>${t("day")} *</span><select id="${prefix}-day" required><option value="">—</option></select></label>
+      <label class="field" for="${prefix}-month"><span>${t("month")} *</span><select id="${prefix}-month" required><option value="">—</option></select></label>
+      <label class="field year" for="${prefix}-year"><span>${t("year")} *</span><input id="${prefix}-year" type="number" min="1" max="9999" step="1" inputmode="numeric" placeholder="1975" required aria-describedby="${prefix}-year-help"></label>
+    </div><p class="help" id="${prefix}-year-help">${t("yearHint")}</p>`;
+  }
+
+  _setCivilDate(prefix, value) {
+    const parts = value?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    this._el(prefix + "-year").value = parts ? Number(parts[1]) : "";
+    this._el(prefix + "-month").value = parts ? Number(parts[2]) : "";
+    this._el(prefix + "-day").value = parts ? Number(parts[3]) : "";
+    this._el(prefix + "-day").setCustomValidity("");
+  }
+
+  _civilDate(prefix) {
+    const dayInput = this._el(prefix + "-day");
+    const monthInput = this._el(prefix + "-month");
+    const yearInput = this._el(prefix + "-year");
+    dayInput.setCustomValidity("");
+    if (!dayInput.value || !monthInput.value || !yearInput.value) return "";
+    const day = Number(dayInput.value), month = Number(monthInput.value), year = Number(yearInput.value);
+    const date = new Date(0);
+    date.setUTCHours(12,0,0,0); date.setUTCFullYear(year,month-1,day);
+    const today = new Date();
+    const iso = `${String(year).padStart(4,"0")}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const latest = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+    if (!Number.isInteger(year) || year < 1 || year > 9999 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month-1 || date.getUTCDate() !== day || iso > latest) {
+      dayInput.setCustomValidity(this._text("invalidCivilDate"));
+      return "";
+    }
+    return iso;
+  }
+
   _matchesGregorianPreview() {
     const record = this._gregorianPreview;
     return record && Number(this._el("day").value) === record.hebrew_day && Number(this._el("month").value) === record.hebrew_month && (this._el("year").value ? Number(this._el("year").value) : null) === record.hebrew_year;
@@ -355,6 +445,7 @@ class HmemorialManagerCard extends HTMLElement {
       const message = {type:"hmemorial/entries/save", entry:this._draft()};
       if (this._editing) Object.assign(message, {entry_id:this._editing.id, revision:this._editing.revision});
       await this._hass.callWS(message);
+      this._selectKind(message.entry.kind);
       this._show("list"); this._el("notice").textContent = this._text("saved"); this._el("add").focus();
     } catch (err) { this._error(err); }
     finally { this._busy(false); }

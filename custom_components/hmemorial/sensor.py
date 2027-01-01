@@ -3,7 +3,7 @@
 import datetime as dt
 import logging
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from hdate import HDateInfo, HebrewDate
 from hdate.tekufot import Tekufot
@@ -18,20 +18,25 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import (
     ATTRIBUTION,
     CONF_ENABLE_BIRTHDAY,
     CONF_ENABLE_MEMORIAL,
-    CONF_PRAYER_ONLY,
+    CONF_ENABLE_PRAYERS,
+    CONF_ENABLE_TEKUFOT,
     DEFAULT_ENABLE_BIRTHDAY,
     DEFAULT_ENABLE_MEMORIAL,
+    DEFAULT_ENABLE_PRAYERS,
+    DEFAULT_ENABLE_TEKUFOT,
     DEFAULT_LANGUAGE,
     DEFAULT_NAME,
     DEFAULT_TRADITION,
     DOMAIN,
 )
 from .coordinator import HmemorialDataUpdateCoordinator
+from .memorial_week import MemorialWeek, get_memorial_week
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +44,13 @@ _BABEL_LOCALE_MAP = {
     "en": "en_US",
     "fr": "fr_FR",
     "he": "he_IL",
+}
+
+TEKUFA_NAMES = ("Nissan", "Tammuz", "Tishrei", "Tevet")
+_TEKUFA_LABELS = {
+    "en": ("Tekufat Nissan", "Tekufat Tammuz", "Tekufat Tishrei", "Tekufat Tevet"),
+    "fr": ("Tekoufat Nissan", "Tekoufat Tamouz", "Tekoufat Tichri", "Tekoufat Tévet"),
+    "he": ("תקופת ניסן", "תקופת תמוז", "תקופת תשרי", "תקופת טבת"),
 }
 
 # Descriptions des capteurs - les clés doivent correspondre à icons.json
@@ -105,64 +117,39 @@ async def async_setup_entry(
     tradition = conf.get("tradition", DEFAULT_TRADITION)
     language = conf.get("language", DEFAULT_LANGUAGE)
 
-    prayer_only = conf.get(CONF_PRAYER_ONLY, False)
+    enable_prayers = conf.get(CONF_ENABLE_PRAYERS, DEFAULT_ENABLE_PRAYERS)
+    enable_tekufot = conf.get(CONF_ENABLE_TEKUFOT, DEFAULT_ENABLE_TEKUFOT)
     enable_memorial = conf.get(CONF_ENABLE_MEMORIAL, DEFAULT_ENABLE_MEMORIAL)
     enable_birthday = conf.get(CONF_ENABLE_BIRTHDAY, DEFAULT_ENABLE_BIRTHDAY)
 
     sensors = []
-    if not prayer_only:
-        if enable_memorial:
+    for enabled, sensor_type, prefix, label in (
+        (enable_memorial, MemorialSensor, "memorial", "Memorial"),
+        (enable_birthday, BirthdaySensor, "birthday", "Birthday"),
+    ):
+        if enabled:
             sensors.extend(
                 [
-                    MemorialSensor(
+                    sensor_type(
                         coordinator,
-                        "memorial_today",
-                        "Memorial Today",
+                        f"{prefix}_today",
+                        f"{label} Today",
                         target_date=datetime.now().date(),
                         language=language,
                         entry_id=entry.entry_id,
                     ),
-                    MemorialSensor(
+                    sensor_type(
                         coordinator,
-                        "memorial_tomorrow",
-                        "Memorial Tomorrow",
+                        f"{prefix}_tomorrow",
+                        f"{label} Tomorrow",
                         target_date=datetime.now().date() + timedelta(days=1),
                         language=language,
                         entry_id=entry.entry_id,
                     ),
-                    MemorialSensor(
+                    sensor_type(
                         coordinator,
-                        "memorial_current_week",
-                        "Memorial Current Week",
-                        within_week=True,
-                        language=language,
-                        entry_id=entry.entry_id,
-                    ),
-                ]
-            )
-        if enable_birthday:
-            sensors.extend(
-                [
-                    BirthdaySensor(
-                        coordinator,
-                        "birthday_today",
-                        "Birthday Today",
-                        target_date=datetime.now().date(),
-                        language=language,
-                        entry_id=entry.entry_id,
-                    ),
-                    BirthdaySensor(
-                        coordinator,
-                        "birthday_tomorrow",
-                        "Birthday Tomorrow",
-                        target_date=datetime.now().date() + timedelta(days=1),
-                        language=language,
-                        entry_id=entry.entry_id,
-                    ),
-                    BirthdaySensor(
-                        coordinator,
-                        "birthday_current_week",
-                        "Birthday Current Week",
+                        f"{prefix}_current_week",
+                        f"{label} Current Week",
                         within_week=True,
                         language=language,
                         entry_id=entry.entry_id,
@@ -170,37 +157,45 @@ async def async_setup_entry(
                 ]
             )
 
-    sensors.extend(
-        [
-            HDatePrayerSensor(
-                coordinator=coordinator,
-                entry_id=entry.entry_id,
-                entity_id="bircat_hachanim",
-                name="Bircat Hachanim",
-                diaspora=diaspora,
-                tradition=tradition,
-                language=language,
-            ),
-            ParashaHayomSensor(
-                coordinator=coordinator,
-                entry_id=entry.entry_id,
-                entity_id="parasha_hayom",
-                name="Parasha Hayom",
-                diaspora=diaspora,
-                tradition=tradition,
-                language=language,
-            ),
-            TahanounimSensor(
-                coordinator=coordinator,
-                entry_id=entry.entry_id,
-                entity_id="tahanounim",
-                name="Tahanounim",
-                diaspora=diaspora,
-                tradition=tradition,
-                language=language,
-            ),
-        ]
-    )
+    if enable_prayers:
+        sensors.extend(
+            [
+                HDatePrayerSensor(
+                    coordinator=coordinator,
+                    entry_id=entry.entry_id,
+                    entity_id="bircat_hachanim",
+                    name="Bircat Hachanim",
+                    enable_tekufot=enable_tekufot,
+                    diaspora=diaspora,
+                    tradition=tradition,
+                    language=language,
+                ),
+                ParashaHayomSensor(
+                    coordinator=coordinator,
+                    entry_id=entry.entry_id,
+                    entity_id="parasha_hayom",
+                    name="Parasha Hayom",
+                    diaspora=diaspora,
+                    tradition=tradition,
+                    language=language,
+                ),
+                TahanounimSensor(
+                    coordinator=coordinator,
+                    entry_id=entry.entry_id,
+                    entity_id="tahanounim",
+                    name="Tahanounim",
+                    diaspora=diaspora,
+                    tradition=tradition,
+                    language=language,
+                ),
+            ]
+        )
+
+    if enable_tekufot:
+        sensors.extend(
+            TekufaSensor(coordinator, name, language, entry.entry_id)
+            for name in TEKUFA_NAMES
+        )
 
     async_add_entities(sensors, update_before_add=True)
 
@@ -216,7 +211,7 @@ class BaseSensor(CoordinatorEntity):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str,
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
     ):
         super().__init__(coordinator)
         self._entry_id = entry_id
@@ -245,16 +240,16 @@ class BaseSensor(CoordinatorEntity):
         return self.coordinator.last_update_success
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs de base communs."""
         return {"attribution": ATTRIBUTION}
 
-    def _get_week_dates(self) -> List[dt.date]:
+    def _get_week_dates(self) -> list[dt.date]:
         """Retourne la liste des 7 prochains jours."""
         today = datetime.now().date()
         return [today + timedelta(days=i) for i in range(7)]
 
-    def _convert_to_hebrew_date(self, date: dt.date) -> Optional[HebrewDate]:
+    def _convert_to_hebrew_date(self, date: dt.date) -> HebrewDate | None:
         """Convertit une date grégorienne en date hébraïque avec gestion d'erreur."""
         try:
             return HebrewDate.from_gdate(date)
@@ -271,10 +266,10 @@ class MemorialSensor(BaseSensor):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str,
-        target_date: Optional[dt.date] = None,
+        target_date: dt.date | None = None,
         language: str = DEFAULT_LANGUAGE,
         within_week: bool = False,
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
     ):
         """Initialiser le capteur mémorial."""
         super().__init__(coordinator, entity_id, name, entry_id=entry_id)
@@ -283,6 +278,9 @@ class MemorialSensor(BaseSensor):
         self._within_week = within_week
         self._language = language
         self._events = []
+        self._week: MemorialWeek | None = None
+        self._week_occurrences: dict[tuple[int, int], dt.date] = {}
+        self._week_error = False
 
         # Pré-calculer la date hébraïque si target_date est défini
         self._target_hdate = None
@@ -295,13 +293,28 @@ class MemorialSensor(BaseSensor):
         return len(self._events)
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def available(self) -> bool:
+        return super().available and not self._week_error
+
+    def _get_week_dates(self) -> list[dt.date]:
+        """Anchor memorials to the configured entry's Shabbat entrance."""
+        data = self.coordinator.config_entry.runtime_data
+        self._week = get_memorial_week(
+            dt_util.utcnow(), data.location, data.candle_lighting_offset
+        )
+        return list(self._week.dates)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs supplémentaires avec événements."""
         attrs = super().extra_state_attributes
         attrs["events"] = self._events
+        if self._within_week and self._week is not None:
+            attrs["week_start"] = self._week.start.isoformat()
+            attrs["week_end"] = self._week.end.isoformat()
         return attrs
 
-    def _format_event(self, item: Dict[str, Any]) -> Dict[str, Optional[str]]:
+    def _format_event(self, item: dict[str, Any]) -> dict[str, str | None]:
         """Construire la structure JSON d'un événement mémorial."""
         gdate = item.get("date")
         hdate = item.get("hdate")
@@ -337,7 +350,7 @@ class MemorialSensor(BaseSensor):
             "gdate_cy_weekday": self._format_weekday(gdate_cy) if gdate_cy else None,
         }
 
-    def _format_weekday(self, date: Optional[dt.date]) -> Optional[str]:
+    def _format_weekday(self, date: dt.date | None) -> str | None:
         if not isinstance(date, dt.date):
             return None
         if babel_format_date is None:
@@ -348,8 +361,12 @@ class MemorialSensor(BaseSensor):
         except Exception:
             return f"{date.strftime('%A')} {date.day}"
 
-    def _get_current_year_gdate(self, hdate: HebrewDate) -> Optional[dt.date]:
+    def _get_current_year_gdate(self, hdate: HebrewDate) -> dt.date | None:
         """Retourner la date gregorienne du memorial pour l'annee en cours."""
+        if self._within_week:
+            # A Shabbat week can span a Hebrew year boundary. Use the actual
+            # occurrence inside that week instead of today's Hebrew year.
+            return self._week_occurrences.get((hdate.month, hdate.day))
         today_hdate = self._convert_to_hebrew_date(dt.date.today())
         if not today_hdate:
             return None
@@ -377,31 +394,36 @@ class MemorialSensor(BaseSensor):
             ]
 
         elif self._within_week:
-            # Filtrage pour la semaine courante
-            week_hdates = []
-            for day in self._get_week_dates():
+            try:
+                dates = self._get_week_dates()
+            except (ValueError, OverflowError) as err:
+                if not self._week_error:
+                    _LOGGER.warning(
+                        "Unable to calculate the memorial Shabbat week: %s", err
+                    )
+                self._week_error = True
+                self._week = None
+                self._week_occurrences = {}
+                self._events = []
+                self.async_write_ha_state()
+                return
+            self._week_error = False
+            self._week_occurrences = {}
+            for day in dates:
                 hdate = self._convert_to_hebrew_date(day)
                 if hdate:
-                    week_hdates.append((hdate.month, hdate.day))
+                    self._week_occurrences[(hdate.month, hdate.day)] = day
 
             filtered = [
                 entry
                 for entry in data_memorial
-                if (entry["hdate"].month, entry["hdate"].day) in week_hdates
+                if (entry["hdate"].month, entry["hdate"].day) in self._week_occurrences
             ]
-            # Ordonner par date grégorienne de l'année en cours
-            def _sort_key(item: Dict[str, Any]) -> tuple[int, dt.date]:
-                hdate = item.get("hdate")
-                gdate_cy = (
-                    self._get_current_year_gdate(hdate)
-                    if isinstance(hdate, HebrewDate)
-                    else None
-                )
-                if not isinstance(gdate_cy, dt.date):
-                    return (1, dt.date.max)
-                return (0, gdate_cy)
-
-            filtered.sort(key=_sort_key)
+            filtered.sort(
+                key=lambda item: self._week_occurrences[
+                    (item["hdate"].month, item["hdate"].day)
+                ]
+            )
 
         self._events = [self._format_event(item) for item in filtered]
 
@@ -416,10 +438,10 @@ class BirthdaySensor(BaseSensor):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str,
-        target_date: Optional[dt.date] = None,
+        target_date: dt.date | None = None,
         within_week: bool = False,
         language: str = DEFAULT_LANGUAGE,
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
     ):
         """Initialiser le capteur anniversaire."""
         super().__init__(coordinator, entity_id, name, entry_id=entry_id)
@@ -435,13 +457,13 @@ class BirthdaySensor(BaseSensor):
         return len(self._events)
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs supplémentaires avec événements."""
         attrs = super().extra_state_attributes
         attrs["events"] = self._events
         return attrs
 
-    def _format_weekday(self, date: Optional[dt.date]) -> Optional[str]:
+    def _format_weekday(self, date: dt.date | None) -> str | None:
         if not isinstance(date, dt.date):
             return None
         if babel_format_date is None:
@@ -452,7 +474,7 @@ class BirthdaySensor(BaseSensor):
         except Exception:
             return f"{date.strftime('%A')} {date.day}"
 
-    def _get_current_year_gdate(self, date: dt.date) -> Optional[dt.date]:
+    def _get_current_year_gdate(self, date: dt.date) -> dt.date | None:
         """Return the birthday date for the current year."""
         if not isinstance(date, dt.date):
             return None
@@ -465,8 +487,8 @@ class BirthdaySensor(BaseSensor):
             return None
 
     def _calculate_age(
-        self, birth_date: dt.date, event_date: Optional[dt.date]
-    ) -> Optional[int]:
+        self, birth_date: dt.date, event_date: dt.date | None
+    ) -> int | None:
         if not isinstance(birth_date, dt.date) or birth_date.year <= 0:
             return None
         if not isinstance(event_date, dt.date):
@@ -476,7 +498,7 @@ class BirthdaySensor(BaseSensor):
             return None
         return age
 
-    def _format_event(self, item: Dict[str, Any]) -> Dict[str, Any]:
+    def _format_event(self, item: dict[str, Any]) -> dict[str, Any]:
         """Build the JSON structure for a birthday event."""
         gdate = item.get("date")
         gdate_cy = self._get_current_year_gdate(gdate) if gdate else None
@@ -528,15 +550,18 @@ class HDatePrayerSensor(BaseSensor):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str = "Bircat Hachanim",
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
         diaspora: bool = True,
         tradition: str = "ashkenazi",
         language: str = "he",
+        enable_tekufot: bool = True,
     ):
         """Initialiser le capteur de prière."""
         suffix = f"{language}_{'diaspora' if diaspora else 'israel'}_{tradition}"
         full_name = f"{name} ({suffix})"
-        super().__init__(coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id)
+        super().__init__(
+            coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id
+        )
         self._attr_icon = "mdi:book-open-page-variant"
 
         self._diaspora = diaspora
@@ -544,14 +569,15 @@ class HDatePrayerSensor(BaseSensor):
         self._language = language
         self._state = None
         self._prayer_attributes = {}
+        self._enable_tekufot = enable_tekufot
 
     @property
-    def state(self) -> Optional[str]:
+    def state(self) -> str | None:
         """État du capteur : prière du jour."""
         return self._state
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs avec informations de prière et tekoufot."""
         attrs = super().extra_state_attributes
         attrs.update(self._prayer_attributes)
@@ -560,7 +586,13 @@ class HDatePrayerSensor(BaseSensor):
     def _handle_coordinator_update(self) -> None:
         """Mise à jour des informations de prière."""
         try:
-            today = dt.date.today()
+            today = (
+                dt_util.now()
+                .astimezone(
+                    self.coordinator.config_entry.runtime_data.location.timezone
+                )
+                .date()
+            )
             set_language(self._language)
 
             tek = Tekufot(
@@ -571,7 +603,7 @@ class HDatePrayerSensor(BaseSensor):
             self._prayer_attributes = {}
 
             # Ajouter les 4 tekoufot comme attributs
-            for name in ["Nissan", "Tammuz", "Tishrei", "Tevet"]:
+            for name in TEKUFA_NAMES if self._enable_tekufot else ():
                 key = f"tekufa_{name.lower()}"
                 try:
                     value = tek.get_tekufa(name)
@@ -590,6 +622,61 @@ class HDatePrayerSensor(BaseSensor):
         self.async_write_ha_state()
 
 
+class TekufaSensor(BaseSensor, SensorEntity):
+    """One annual Tekufa, using hdate's approximate, timezone-naive clock time."""
+
+    _attr_icon = "mdi:calendar-clock"
+
+    def __init__(self, coordinator, tekufa: str, language: str, entry_id: str):
+        labels = _TEKUFA_LABELS.get(language, _TEKUFA_LABELS["en"])
+        super().__init__(
+            coordinator,
+            f"tekufa_{tekufa.lower()}",
+            labels[TEKUFA_NAMES.index(tekufa)],
+            entry_id=entry_id,
+        )
+        self._tekufa = tekufa
+        self._hebrew_year = None
+        self._attr_native_value = None
+        self._refresh_value()
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._attr_native_value is not None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            **super().extra_state_attributes,
+            "hebrew_year": self._hebrew_year,
+            "approximate": True,
+        }
+
+    def _refresh_value(self) -> None:
+        try:
+            today = (
+                dt_util.now()
+                .astimezone(
+                    self.coordinator.config_entry.runtime_data.location.timezone
+                )
+                .date()
+            )
+            tekufot = Tekufot(date=today)
+            value = tekufot.get_tekufa(self._tekufa)
+            # hdate supplies no timezone reference. Keep its clock reading as
+            # text rather than inventing a UTC timestamp or a local offset.
+            self._attr_native_value = value.strftime("%Y-%m-%d %H:%M")
+            self._hebrew_year = HebrewDate.from_gdate(today).year
+        except Exception:
+            _LOGGER.exception("Unable to calculate Tekufat %s", self._tekufa)
+            self._attr_native_value = None
+            self._hebrew_year = None
+
+    def _handle_coordinator_update(self) -> None:
+        self._refresh_value()
+        self.async_write_ha_state()
+
+
 class ParashaHayomSensor(BaseSensor):
     """Capteur pour la parasha du jour."""
 
@@ -598,7 +685,7 @@ class ParashaHayomSensor(BaseSensor):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str = "Parasha Hayom",
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
         diaspora: bool = True,
         tradition: str = "ashkenazi",
         language: str = "he",
@@ -606,7 +693,9 @@ class ParashaHayomSensor(BaseSensor):
         """Initialiser le capteur de parasha."""
         suffix = f"{language}_{'diaspora' if diaspora else 'israel'}_{tradition}"
         full_name = f"{name} ({suffix})"
-        super().__init__(coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id)
+        super().__init__(
+            coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id
+        )
         self._attr_icon = "mdi:book-open-variant"
         self._diaspora = diaspora
         self._tradition = tradition
@@ -615,12 +704,12 @@ class ParashaHayomSensor(BaseSensor):
         self._parasha_attributes = {}
 
     @property
-    def state(self) -> Optional[str]:
+    def state(self) -> str | None:
         """Etat du capteur : parasha du jour."""
         return self._state
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs avec details de parasha."""
         attrs = super().extra_state_attributes
         attrs.update(self._parasha_attributes)
@@ -665,7 +754,7 @@ class TahanounimSensor(BaseSensor):
         coordinator: HmemorialDataUpdateCoordinator,
         entity_id: str,
         name: str = "Tahanounim",
-        entry_id: Optional[str] = None,
+        entry_id: str | None = None,
         diaspora: bool = True,
         tradition: str = "ashkenazi",
         language: str = "he",
@@ -673,7 +762,9 @@ class TahanounimSensor(BaseSensor):
         """Initialiser le capteur Tahanounim."""
         suffix = f"{language}_{'diaspora' if diaspora else 'israel'}_{tradition}"
         full_name = f"{name} ({suffix})"
-        super().__init__(coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id)
+        super().__init__(
+            coordinator, f"{entity_id}_{suffix}", full_name, entry_id=entry_id
+        )
         self._attr_icon = "mdi:hands-pray"
         self._diaspora = diaspora
         self._tradition = tradition
@@ -682,12 +773,12 @@ class TahanounimSensor(BaseSensor):
         self._tahanounim_attributes = {}
 
     @property
-    def state(self) -> Optional[str]:
+    def state(self) -> str | None:
         """Etat du capteur : yes/no/without_nefilat_apayim."""
         return self._state
 
     @property
-    def extra_state_attributes(self) -> Dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Attributs avec details de la decision."""
         attrs = super().extra_state_attributes
         attrs.update(self._tahanounim_attributes)

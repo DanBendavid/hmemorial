@@ -4,13 +4,17 @@ body { margin:20px; font-family:Arial,sans-serif; } hmemorial-manager-card { dis
 </style>
 <script type="module">
 import 'http://hmemorial.test/hmemorial-manager.js';
-window.records = [{id:'existing',revision:1,kind:'memorial',name:'Example',calendar:'gregorian',date:'1996-01-27',after_night:true,hebrew_day:7,hebrew_month:5,hebrew_year:5756}];
+window.records = [
+  {id:'existing',revision:1,kind:'memorial',name:'Example',calendar:'gregorian',date:'1996-01-27',after_night:true,hebrew_day:7,hebrew_month:5,hebrew_year:5756},
+  {id:'birthday-existing',revision:1,kind:'birthday',name:'Birthday Person',calendar:'gregorian',date:'1975-05-15'}
+];
 window.calls = [];
 window.listeners = new Set();
 const publish = () => window.listeners.forEach(callback => callback({records:structuredClone(window.records),import_errors:[{file:'data_memorial.txt',line:2}]}));
 // Test dates are in January 1996 (Shevat); date authority is tested with the
 // real hdate library and Home Assistant API in test_entries.py.
 const preview = entry => {
+  if (entry.kind === 'birthday') return entry;
   if (entry.calendar === 'hebrew') return entry;
   const date = new Date(entry.date+'T12:00:00Z');
   if (entry.after_night) date.setUTCDate(date.getUTCDate()+1);
@@ -30,6 +34,9 @@ window.fakeHass = {
     if (message.type.endsWith('/save')) {
       const result = {...preview(message.entry),id:message.entry_id||'new',revision:(message.revision||0)+1};
       window.records=window.records.filter(r=>r.id!==result.id);window.records.push(result);publish();return result;
+    }
+    if (message.type.endsWith('/delete')) {
+      window.records=window.records.filter(r=>r.id!==message.entry_id);publish();return null;
     }
   }
 };

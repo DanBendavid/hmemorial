@@ -17,6 +17,8 @@ CONF_TRADITION = "tradition"
 CONF_PRAYER_ONLY = "prayer_only"
 CONF_ENABLE_MEMORIAL = "enable_memorial"
 CONF_ENABLE_BIRTHDAY = "enable_birthday"
+CONF_ENABLE_PRAYERS = "enable_prayers"
+CONF_ENABLE_TEKUFOT = "enable_tekufot"
 CONF_ALTITUDE = "altitude"  # The name used by the hdate library for elevation
 
 CONF_CANDLE_LIGHT_MINUTES = "candle_lighting_minutes_before_sunset"
@@ -29,6 +31,8 @@ DEFAULT_DIASPORA = True
 DEFAULT_TRADITION = "ashkenazi"
 DEFAULT_ENABLE_MEMORIAL = True
 DEFAULT_ENABLE_BIRTHDAY = True
+DEFAULT_ENABLE_PRAYERS = True
+DEFAULT_ENABLE_TEKUFOT = False
 # Clés de configuration pour les options
 # Intervalles de mise à jour (en secondes)
 DEFAULT_SCAN_INTERVAL = 60
@@ -39,8 +43,12 @@ DEFAULT_ATTRIBUTION = "Données issues de hdate"
 
 # Fichier de données
 USER_DATA_DIRECTORY = "userfiles"
-FILE_PATH_MEMORIAL = f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_memorial.txt"
-FILE_PATH_BIRTHDAY = f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_birthday.txt"
+FILE_PATH_MEMORIAL = (
+    f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_memorial.txt"
+)
+FILE_PATH_BIRTHDAY = (
+    f"custom_components/hmemorial/{USER_DATA_DIRECTORY}/data_birthday.txt"
+)
 
 # Nusachim supportés
 NUSACHIM = ["ashkenazi", "sephardi"]

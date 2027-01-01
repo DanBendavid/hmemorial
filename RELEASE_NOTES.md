@@ -1,3 +1,37 @@
+# 1.3.0
+
+## Changes
+
+- Separate deaths and birthdays in the Configure menu and management card, with
+  category counters, independent searches, and keyboard-accessible tabs.
+- Enter Gregorian dates with separate day, month, and year fields, including
+  historical years and translated month names. Reject invalid calendar dates.
+- Control memorials, birthdays, prayers, and Tekufot independently in integration
+  settings. Add four annual Tekufa sensors with localized names and approximate
+  dates calculated by `hdate`.
+- Define the current Yahrzeit week from Friday candle lighting to the following
+  Friday candle lighting, using each instance's location, time zone, and offset.
+  Expose `week_start` and `week_end` on the weekly memorial sensor.
+- Expand regression coverage for feature combinations, configuration migration,
+  calendar boundaries, date input, and category management.
+
+## Upgrading
+
+Existing configurations are migrated automatically to schema version 4, preserving
+enabled memorial and birthday sensors, prayer settings, and Tekufot attributes.
+The former prayer-only setting is replaced by independent feature switches.
+Tekufot is disabled by default for new configurations and remains enabled when
+migrating existing configurations. Tekufa values are approximate clock readings
+from `hdate`, without an asserted time zone.
+
+Back up the Home Assistant configuration, including `.storage/hmemorial.entries`,
+before upgrading. Reload the dashboard resource to load the updated card.
+
+## Validation
+
+- 96 Python tests and 17 browser regression tests passed.
+- Home Assistant hassfest validation passed.
+
 # 1.2.1
 
 ## Changes

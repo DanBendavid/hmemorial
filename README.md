@@ -72,26 +72,35 @@ This integration uses a config flow.
    - Diaspora: outside Israel
    - Enable memorials (create memorial sensors)
    - Enable birthdays (create birthday sensors)
-   - Prayer sensors only: create only Bircat Hachanim, Parasha Hayom,
-     and Tahanounim
+   - Enable prayers (Bircat Hachanim, Parasha Hayom, and Tahanounim)
+   - Enable Tekufot (four annual Tekufa sensors; disabled by default for new
+     configurations)
    - Location (map picker), elevation, and time zone
    - Candle lighting minutes before sunset (default 18)
    - Havdalah minutes after sunset (0 uses default 8.5 degrees)
 
 Notes:
-- If "Prayer sensors only" is enabled, Memorial and Birthday sensors are not created.
+- Memorials, birthdays, prayers, and Tekufot can be enabled independently.
+- Existing configurations retain their enabled features when upgraded. The former
+  "Prayer sensors only" setting is migrated to the independent feature switches.
 - Location, elevation, and time zone default to your Home Assistant settings.
 
 ## Data files
 Starting with 1.2.0, manage your entries directly in Home Assistant:
 
 1. Settings -> Devices & Services -> Hebrew Memorial -> Configure.
-2. Choose **Add an entry**, **Edit an entry**, or **Delete an entry**.
+2. Open **Deaths** or **Birthdays**, then choose **Add**, **Edit**, or **Delete**
+   in that category. Birthdays open the birth-date form directly.
 3. For a memorial, choose a Gregorian or Hebrew date of death. With a Gregorian
    date, check **After nightfall** when applicable: the integration converts the
    following civil day to obtain the retained Hebrew date. The original civil
    date and the checkbox are preserved when editing.
 4. Review the retained date and confirm. Sensors update immediately.
+
+Gregorian dates use separate **Day**, **Month**, and **Year** fields in both
+Configure and the management card. Type an old year directly without navigating
+back through calendar pages. Invalid dates, including non-leap-year February 29,
+are rejected.
 
 Birthdays use Gregorian dates. For Hebrew memorial dates, the year can be left
 empty if unknown. All configured instances share the same list. General
@@ -110,7 +119,9 @@ language: fr
 
 The card is loaded by the existing `/hmemorial/hmemorial-card.js` module resource.
 Alternatively, register `/hmemorial/hmemorial-manager.js` as a JavaScript module
-resource. It lists all entries, supports search and date conversion previews,
+resource. It separates entries into **Deaths** and **Birthdays** tabs, with a
+counter and an independent search for each list. New entries default to the
+selected category. It also supports date conversion previews,
 and asks for confirmation before deleting a record. An administrator account is
 required. The interface supports English, French, and Hebrew.
 
@@ -157,10 +168,20 @@ Memorial sensors (state = number of events, attributes include `events` list):
 - Memorial Tomorrow
 - Memorial Current Week
 
+For Yahrzeit, **Current Week** runs from Friday's configured Shabbat entrance
+(candle lighting: sunset minus the configured offset) until the next Friday's
+Shabbat entrance. It includes the Hebrew dates corresponding to Saturday through
+Friday, so a Tuesday Yahrzeit appears from the preceding Shabbat and stays in
+that week's list. The location and time zone configured for each integration
+instance determine the boundary. The sensor exposes `week_start` and `week_end`.
+The change is applied on the next sensor refresh (normally within 60 seconds).
+
 Birthday sensors (state = number of events, attributes include `events` list):
 - Birthday Today
 - Birthday Tomorrow
 - Birthday Current Week
+
+Birthday Current Week continues to cover today and the next six civil days.
 
 Prayer sensors (state = string):
 - Bircat Hachanim (`tekufa_nissan`, `tekufa_tammuz`, `tekufa_tishrei`,

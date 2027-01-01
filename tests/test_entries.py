@@ -301,7 +301,7 @@ async def test_options_gregorian_after_nightfall_and_invalid_date(hass):
     result = await flow.async_step_entry(
         {"name": "Example", "date": "2023-02-29", "after_night": True}
     )
-    assert result["errors"] == {"date": "invalid_date"}
+    assert result["errors"] == {"base": "invalid_date"}
     result = await flow.async_step_entry(
         {"name": "Example", "date": "1996-01-27", "after_night": True}
     )
@@ -339,6 +339,116 @@ async def test_options_add_hebrew_edit_clear_year_and_delete(hass):
     await flow.async_step_delete_confirm({})
     assert store.snapshot()["records"] == []
     assert entry.options == {"language": "fr"}
+
+
+@pytest.mark.parametrize(
+    "kind,step_id", [("memorial", "memorials"), ("birthday", "birthdays")]
+)
+async def test_native_management_separates_categories(hass, kind, step_id):
+    store = await async_get_event_store(hass)
+    death = await store.async_save(memorial(name="Death"))
+    birthday = await store.async_save(
+        {"kind": "birthday", "name": "Birthday", "date": "1975-05-15"}
+    )
+    own, other = (death, birthday) if kind == "memorial" else (birthday, death)
+    flow = HmemorialOptionsFlowHandler()
+    flow.hass = hass
+    result = await flow.async_step_init()
+    assert result["menu_options"] == ["settings", "memorials", "birthdays"]
+    result = await getattr(flow, f"async_step_{step_id}")()
+    assert result["step_id"] == step_id
+    selection = await flow.async_step_edit_entry()
+    selector = next(iter(selection["data_schema"].schema.values()))
+    assert selector.config["options"] == [
+        {"value": own["id"], "label": f"{own['name']} — {own['date']}"}
+    ]
+    result = await flow.async_step_delete_entry({"entry_id": other["id"]})
+    assert result["reason"] == "entry_not_found"
+    assert len(store.snapshot()["records"]) == 2
+    if kind == "birthday":
+        result = await flow.async_step_add_entry()
+        assert result["step_id"] == "entry"
+    else:
+        result = await flow.async_step_add_entry()
+        assert set(result["data_schema"].schema) == {"calendar"}
+        await flow.async_step_add_entry({"calendar": "gregorian"})
+    await flow.async_step_entry(
+        {
+            "name": "New entry",
+            "date": "1996-01-27",
+            **({"after_night": True} if kind == "memorial" else {}),
+        }
+    )
+    await flow.async_step_entry_confirm({})
+    assert store.snapshot()["records"][-1]["kind"] == kind
+
+
+async def test_empty_category_does_not_show_entries_of_other_kind(hass):
+    store = await async_get_event_store(hass)
+    await store.async_save(memorial())
+    flow = HmemorialOptionsFlowHandler()
+    flow.hass = hass
+    await flow.async_step_birthdays()
+    assert (await flow.async_step_edit_entry())["reason"] == "no_entries"
+
+
+@pytest.mark.parametrize("kind", ["birthday", "memorial"])
+async def test_native_day_month_year_entry_and_edit_defaults(hass, kind):
+    flow = HmemorialOptionsFlowHandler()
+    flow.hass = hass
+    await (
+        flow.async_step_birthdays()
+        if kind == "birthday"
+        else flow.async_step_memorials()
+    )
+    result = await flow.async_step_add_entry()
+    if kind == "memorial":
+        result = await flow.async_step_add_entry({"calendar": "gregorian"})
+    assert set(result["data_schema"].schema) >= {
+        "gregorian_day",
+        "gregorian_month",
+        "gregorian_year",
+    }
+    assert "date" not in result["data_schema"].schema
+    result = await flow.async_step_entry(
+        {
+            "name": "Old entry",
+            "gregorian_day": 27,
+            "gregorian_month": "1",
+            "gregorian_year": 1948,
+            **({"after_night": True} if kind == "memorial" else {}),
+        }
+    )
+    assert result["step_id"] == "entry_confirm"
+    await flow.async_step_entry_confirm({})
+    record = (await async_get_event_store(hass)).snapshot()["records"][0]
+    assert record["date"] == "1948-01-27"
+    result = await flow.async_step_edit_entry({"entry_id": record["id"]})
+    markers = {str(marker): marker for marker in result["data_schema"].schema}
+    assert markers["gregorian_year"].default() == 1948
+    assert markers["gregorian_month"].default() == "1"
+    assert markers["gregorian_day"].default() == 27
+
+
+@pytest.mark.parametrize("year,valid", [(1900, False), (2000, True)])
+async def test_native_split_date_validates_leap_years(hass, year, valid):
+    flow = HmemorialOptionsFlowHandler()
+    flow.hass = hass
+    await flow.async_step_birthdays()
+    await flow.async_step_add_entry()
+    result = await flow.async_step_entry(
+        {
+            "name": "Leap birthday",
+            "gregorian_day": 29,
+            "gregorian_month": "2",
+            "gregorian_year": year,
+        }
+    )
+    if valid:
+        assert result["step_id"] == "entry_confirm"
+    else:
+        assert result["errors"] == {"base": "invalid_date"}
+        assert (await async_get_event_store(hass)).snapshot()["records"] == []
 
 
 async def test_websocket_crud_preview_and_subscription(hass, hass_ws_client):
